@@ -4,7 +4,16 @@ namespace RDR2Trainer.Menu.ScriptsLogic
 {
 	internal class PlayerTeleportToMarker(string caption) : TriggerItem(caption)
 	{
-		private static readonly float[] groundCheckHeight = [0.0f, 50.0f, 100.0f, 150.0f, 200.0f, 250.0f, 300.0f, 350.0f, 400.0f, 450.0f, 500.0f, 550.0f, 600.0f, 650.0f, 700.0f, 750.0f, 800.0f];
+		private static readonly float[] groundCheckHeight;
+
+		static PlayerTeleportToMarker()
+		{
+			groundCheckHeight = new float[100];
+			for (int i = 0; i < 100; i++)
+			{
+				groundCheckHeight[i] = i * 25.0f;
+			}
+		}
 
 		public unsafe override void OnExecute()
 		{
@@ -35,13 +44,13 @@ namespace RDR2Trainer.Menu.ScriptsLogic
 					WaitAndDraw(100);
 					if (GET_GROUND_Z_FOR_3D_COORD(coords.X, coords.Y, height, &coords.Z, false))
 					{
-						coords.Z += 3.0f;
-						break;
+						SET_ENTITY_COORDS_NO_OFFSET(e, coords.X, coords.Y, coords.Z + 1.0f, false, false, true);
+						WaitAndDraw(100);
+						SET_ENTITY_COORDS(e, coords.X, coords.Y, coords.Z + 0.5f, false, false, true, false);
+						return;
 					}
 				}
 			}
-
-			SET_ENTITY_COORDS(e, coords.X, coords.Y, coords.Z, false, false, true, false);
 		}
 	}
 }

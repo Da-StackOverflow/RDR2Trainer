@@ -386,5 +386,7 @@ namespace RDR2Trainer
 		public static void SHOOT_SINGLE_BULLET_BETWEEN_COORDS(float x1, float y1, float z1, float x2, float y2, float z2, int damage, bool p7, uint weaponuint, int ownerint, bool isAudible, bool isInvisible, float speed, bool p13) { Invoke(0x867654CBC7606F2C, V(x1), V(y1), V(z1), V(x2), V(y2), V(z2), V(damage), V(p7), V(weaponuint), V(ownerint), V(isAudible), V(isInvisible), V(speed), V(p13)); }
 
 		public static bool IS_THIS_MODEL_A_BOAT(uint model) { return Invoke<bool>(0x799CFC7C5B743B15, V(model)); }
+
+		public static Vector3 GET_ENTITY_COORDS(int entity, bool alive, bool realCoords) { return Invoke<Vector3>(0xA86D5F069399F44D, V(entity), V(alive), V(realCoords)); }
 	}
 }
