@@ -8,10 +8,10 @@ namespace RDR2Trainer.Menu.ScriptsLogic
 		
 		static ShowMapMarkPointValue()
 		{
-			groundCheckHeight = new float[100];
-			for (int i = 0; i < 100; i++)
+			groundCheckHeight = new float[10];
+			for (int i = 0; i < 10; i++)
 			{
-				groundCheckHeight[i] = i * 25f;
+				groundCheckHeight[i] = i * 100.0f;
 			}
 		}
 
