@@ -194,7 +194,7 @@ namespace RDR2Trainer.Menu
 			else
 			{
 				menu = new Menu("变成人");
-				menu.AddItem(new SubMenu("变成剧情人物", CreatePlayerChangeModelMenu("变成CUTSCENE", 5)));
+				menu.AddItem(new SubMenu("变成剧情人物", CreatePlayerChangeModelMenu("变成剧情人物", 5)));
 				menu.AddItem(new SubMenu("变成年轻男性", CreatePlayerChangeModelMenu("变成年轻男性", 6)));
 				menu.AddItem(new SubMenu("变成中年男性", CreatePlayerChangeModelMenu("变成中年男性", 7)));
 				menu.AddItem(new SubMenu("变成老年男性", CreatePlayerChangeModelMenu("变成老年男性", 8)));

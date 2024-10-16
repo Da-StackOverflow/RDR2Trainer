@@ -10,13 +10,13 @@ namespace RDR2Trainer.Menu.ScriptsLogic
 		{
 			if (clearBounty)
 			{
-				SET_BOUNTY(PlayerID, 0);
+				CLEAR_BOUNTY(PlayerID);
 			}
 
 			if (clearBountyHunterPursuit)
 			{
 				SET_BOUNTY_HUNTER_PURSUIT_CLEARED();
-				SET_WANTED_SCORE(PlayerID, 0);
+				CLEAR_WANTED_SCORE(PlayerID);
 			}
 			SetTips($"Player has to be in pursuit\n\nhead price: {GET_BOUNTY(PlayerID) / 100}\nwanted intensity: {GET_WANTED_SCORE(PlayerID)}");
 		}

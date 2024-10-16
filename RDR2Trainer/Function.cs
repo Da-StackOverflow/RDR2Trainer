@@ -237,16 +237,19 @@ namespace RDR2Trainer
 
 		public static void SET_EVERYONE_IGNORE_PLAYER(int player, bool toggle) { Invoke(0x34630A768925B852, V(player), V(toggle)); }
 
+		public static int GET_BOUNTY(int player) { return Invoke<int>(0x54310AAB97B92816, V(player)); }
+		public static void ADD_BOUNTY(int player, int amount) { Invoke(0x0E3BDEED21BEB945, V(player), V(amount)); }
 		public static void SET_BOUNTY(int player, int amount) { Invoke(0x093A9D1F72DF0D19, V(player), V(amount)); }
+		public static void CLEAR_BOUNTY(int player) { Invoke(0xC76F252371150D9A, V(player)); } // 0xC76F252371150D9A b1207
 
 		// Force clears local player's wanted level
 		public static void SET_BOUNTY_HUNTER_PURSUIT_CLEARED() { Invoke(0x55F37F5F3F2475E1); }
 
 		public static void SET_WANTED_SCORE(int player, int intensity) { Invoke(0xA80FF73F772ACF6A, V(player), V(intensity)); }
 
-		public static int GET_BOUNTY(int player) { return Invoke<int>(0x54310AAB97B92816, V(player)); }
-
 		public static int GET_WANTED_SCORE(int player) { return Invoke<int>(0xDD5FD601481F648B, V(player)); }
+
+		public static void CLEAR_WANTED_SCORE(int player) { Invoke(0x062B4A4A3396351D, V(player)); }
 
 		public static void SET_WANTED_LEVEL_MULTIPLIER(float multiplier) { Invoke(0xD7FA719CB54866C2, V(multiplier)); }
 
