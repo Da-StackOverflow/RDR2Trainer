@@ -206,6 +206,24 @@ namespace RDR2Trainer
 		// Params: p1 = -1 in R* Scripts
 		public static void SPECIAL_ABILITY_START_RESTORE(int player, int p1, bool p2) { Invoke(0x1D77B47AFA584E90, V(player), V(p1), V(p2)); }
 
+		public enum SPECIAL_ABILITY
+		{
+			NONE = -1,
+			CAR_SLOWDOWN,
+			RAGE,
+			BULLET_TIME,
+			SNAPSHOT,
+			INSULT,
+			DEADEYE,
+			REVIVE
+		}
+		public static void SET_SPECIAL_ABILITY_TYPE(int player, SPECIAL_ABILITY type) { Invoke(0x00BA333DA05ADC23, V(player), V((int)type)); }
+		public static void SET_SPECIAL_ABILITY_DURATION_COST(int player, float durationCost) { Invoke(0xB783F75940B23014, V(player), V(durationCost)); }
+																																							
+		public static void SET_SPECIAL_ABILITY_DISABLE_TIMER(int player, float timer) { Invoke(0xC0B1C05B313693D1, V(player), V(timer)); }
+
+		public static void SET_SPECIAL_ABILITY_ACTIVATION_COST(int player, float activationCost, int p2) { Invoke(0xAE4BCC79C587EBBF, V(player), V(activationCost), V(p2)); }
+
 		// 0.0 <= stamina <= 100.0
 		public static void RESTORE_PED_STAMINA(int ped, float stamina) { Invoke(0x675680D089BFA21F, V(ped), V(stamina)); }
 

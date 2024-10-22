@@ -236,6 +236,7 @@ namespace RDR2Trainer.Menu
 				menu = new Menu("玩家系统");
 				menu.AddItem(new SubMenu("传送", CreatePlayerTeleportMenu()));
 				menu.AddItem(new SubMenu("改变模型", CreatePlayerChangeModelMenu()));
+				menu.AddItem(new BulletTime("子弹时间"));
 				menu.AddItem(new PlayerHorseInvincible("马无敌"));
 				menu.AddItem(new PlayerHorseUnlimStamina("马无限体力"));
 				menu.AddItem(new VehicleBoost("载具加速"));

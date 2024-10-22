@@ -87,6 +87,7 @@
     <Compile Include="Menu\MenuItem.cs" />
     <Compile Include="Menu\ScriptsLogic\AddCash.cs" />
     <Compile Include="Menu\ScriptsLogic\AddHonor.cs" />
+    <Compile Include="Menu\ScriptsLogic\BulletTime.cs" />
     <Compile Include="Menu\ScriptsLogic\ChangePlayerModel.cs" />
     <Compile Include="Menu\ScriptsLogic\DropCurrentWeapon.cs" />
     <Compile Include="Menu\ScriptsLogic\GiveWeapon.cs" />
