@@ -4,8 +4,8 @@ namespace RDR2Trainer.Menu
 {
 	internal abstract class MenuItem(int width, int height, Color bgColor, Color textColor, string text)
 	{
-		protected readonly static int PlayerPed;
-		protected readonly static int PlayerID;
+		protected int PlayerPed => Function.PLAYER_PED_ID();
+		protected int PlayerID => Function.PLAYER_ID();
 
 		public float Width { get; set; } = width / 1000.0f;
 		public float Height { get; set; } = height / 1000.0f;
@@ -28,12 +28,6 @@ namespace RDR2Trainer.Menu
 		public ref Vector2 Scale => ref _scale;
 
 		public Menu Menu { get; set; }
-
-		static MenuItem()
-		{
-			PlayerPed = Function.PLAYER_PED_ID();
-			PlayerID = Function.PLAYER_ID();
-		}
 
 		public void WaitAndDraw(long ms)
 		{
