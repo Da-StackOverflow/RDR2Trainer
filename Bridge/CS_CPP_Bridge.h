@@ -18,14 +18,27 @@ public ref class ProxyObject : public MarshalByRefObject
 {
 private:
 	Assembly^ assembly = nullptr;
-	Dictionary<String^, Type^>^ types = gcnew Dictionary<String^, Type^>();
-	Dictionary<String^, MethodInfo^>^ methods = gcnew Dictionary<String^, MethodInfo^>();
-	Dictionary<String^, Object^>^ objects = gcnew Dictionary<String^, Object^>();
+	Dictionary<String^, Type^>^ types;
+	Dictionary<String^, MethodInfo^>^ methods;
+	Dictionary<String^, Object^>^ objects;
 
 public:
-	void Load()
+	ProxyObject()
 	{
 		assembly = Assembly::LoadFile(Path::GetFullPath("RDR2Script.dll"));
+		types = gcnew Dictionary<String^, Type^>();
+		methods = gcnew Dictionary<String^, MethodInfo^>();
+		objects = gcnew Dictionary<String^, Object^>();
+	}
+
+	~ProxyObject() {
+		types->Clear();
+		methods->Clear();
+		objects->Clear();
+		types = nullptr;
+		methods = nullptr;
+		objects = nullptr;
+		assembly = nullptr;
 	}
 
 	void Invoke(String^ fullClassName, String^ methodName)
@@ -87,10 +100,11 @@ public enum ScriptState {
 public ref class Bridge
 {
 private:
-	static AppDomain^ ScriptDomain = nullptr;
 	static ProxyObject^ _obj = nullptr;
 	static long long _operateTime = 0;
 	static ScriptState _scriptState = ScriptState::Unloaded;
+	static String^ callingDomainName = Path::GetFullPath("RDR2Asi.asi");
+	static array<Object^>^ args = { 0, false };
 public:
 
 	static void Unload()
@@ -106,9 +120,8 @@ public:
 	static void OnUnload()
 	{
 		_obj->Invoke("Entry", "OnClose");
-		AppDomain::Unload(ScriptDomain);
+		delete _obj;
 		_obj = nullptr;
-		ScriptDomain = nullptr;
 		_operateTime = GetTimeTicks();
 		_scriptState = ScriptState::Unloaded;
 	}
@@ -125,10 +138,7 @@ public:
 
 	static void OnLoad()
 	{
-		String^ callingDomainName = Path::GetFullPath("RDR2Asi.asi");
-		ScriptDomain = AppDomain::CreateDomain(Guid::NewGuid().ToString());
-		_obj = static_cast<ProxyObject^>(ScriptDomain->CreateInstanceFromAndUnwrap(callingDomainName, "ProxyObject"));
-		_obj->Load();
+		_obj = static_cast<ProxyObject^>(AppDomain::CurrentDomain->CreateInstanceFromAndUnwrap(callingDomainName, "ProxyObject"));
 		_obj->Invoke("Entry", "OnStart");
 		_operateTime = GetTimeTicks();
 		_scriptState = ScriptState::Loaded;
@@ -137,17 +147,22 @@ public:
 
 	static void OnTick()
 	{
-		switch (_scriptState)
-		{
-		case ScriptState::Loaded:
-			_obj->Invoke("Entry", "OnGameFrame");
-			break;
-		case ScriptState::Loading:
-			OnLoad();
-			break;
-		case ScriptState::Unloading:
-			OnUnload();
-			break;
+		try {
+			switch (_scriptState)
+			{
+			case ScriptState::Loaded:
+				_obj->Invoke("Entry", "OnGameFrame");
+				break;
+			case ScriptState::Loading:
+				OnLoad();
+				break;
+			case ScriptState::Unloading:
+				OnUnload();
+				break;
+			}
+		}
+		catch (Exception^ e) {
+			File::AppendAllText("RDR2TrainerError.log", e->Message + "\n" + e->StackTrace + "\n");
 		}
 	}
 
@@ -162,7 +177,8 @@ public:
 			}
 			else if (0 < key && key < 256)
 			{
-				array<Object^>^ args = { key, isUpNow == 1 };
+				args[0] = key;
+				args[1] = isUpNow == 1;
 				_obj->Invoke("Entry", "OnReceiveInputMessage", args);
 			}
 			break;
@@ -185,9 +201,11 @@ static void Execute() {
 
 static void Release() {
 	Bridge::OnUnload();
+	File::AppendAllText("RDR2Trainer.log", "Quit Asi");
 }
 
 static void ScriptMain() {
+	File::AppendAllText("RDR2Trainer.log", "Load Asi");
 	Bridge::Load();
 	Execute();
 }

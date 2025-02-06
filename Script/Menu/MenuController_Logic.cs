@@ -237,6 +237,11 @@ namespace RDR2Trainer.Menu
 				menu.AddItem(new SubMenu("传送", CreatePlayerTeleportMenu()));
 				menu.AddItem(new SubMenu("改变模型", CreatePlayerChangeModelMenu()));
 				menu.AddItem(new BulletTime("子弹时间"));
+				menu.AddItem(new PlayerFastHeal("快速恢复生命值"));
+				menu.AddItem(new PlayerInvincible("无敌"));
+				menu.AddItem(new PlayerUnlimStamina("无限体力"));
+				menu.AddItem(new PlayerUnlimAbility("无限死亡之眼"));
+				menu.AddItem(new PlayerSuperJump("超级跳"));
 				menu.AddItem(new PlayerHorseInvincible("马无敌"));
 				menu.AddItem(new PlayerHorseUnlimStamina("马无限体力"));
 				menu.AddItem(new VehicleBoost("载具加速"));
@@ -248,14 +253,9 @@ namespace RDR2Trainer.Menu
 				menu.AddItem(new AddCash("增加金钱10块钱", 10 * 100));
 				menu.AddItem(new AddCash("增加金钱100块钱", 100 * 100));
 				menu.AddItem(new AddCash("增加金钱1000块钱", 1000 * 100));
-				menu.AddItem(new AddCash("增加金钱10000块钱", 10000 * 100));
-				menu.AddItem(new PlayerFastHeal("快速恢复生命值"));
-				menu.AddItem(new PlayerInvincible("无敌"));
-				menu.AddItem(new PlayerUnlimStamina("无限体力"));
-				menu.AddItem(new PlayerUnlimAbility("无限死亡之眼"));
+				menu.AddItem(new AddCash("增加金钱10000块钱", 10000 * 100));	
 				menu.AddItem(new PlayerEveryoneIgnored("所有人忽视自己"));
 				menu.AddItem(new PlayerNoiseless("消音"));
-				menu.AddItem(new PlayerSuperJump("超级跳"));
 				menu.AddItem(new PowerfullGuns("武器爆炸伤害"));
 				menu.AddItem(new PowerfullMelee("近战武器伤害增加"));
 				menu.AddItem(new NoReload("不用装子弹"));
