@@ -1,7 +1,9 @@
 .vs
-Bridge/Temp
-CopyTool/obj
-RDR2Trainer/obj
-RDR2Trainer/bin
-Release
+Asi/obj
+Asi/bin
+Bridge/obj
+Bridge/bin
 Script/obj
+Script/bin
+ScriptUI/obj
+ScriptUI/bin

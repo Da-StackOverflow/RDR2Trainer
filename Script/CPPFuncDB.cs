@@ -2255,7 +2255,7 @@ namespace GRAPHICS
 																													 // Old name: _GET_STATUS_OF_DRAW_LOW_QUALITY_PHOTO
 	NATIVE_DECL int GET_STATUS_OF_CREATE_LOW_QUALITY_COPY_OF_PHOTO(Any p0) { return invoke<int>(0x13430D3D5A45F14B, p0); } // 0x13430D3D5A45F14B 0xCFCDC518 b1207
 	NATIVE_DECL void FREE_MEMORY_FOR_LOW_QUALITY_PHOTO() { invoke<Void>(0x614682E715ADBAAC); } // 0x614682E715ADBAAC 0x108F36CC b1207
-																							   // nullsub, doesn't do anything (GTA5 leftover, there is no phone in RDR3)
+																							   // nullsub, doesn't do anything (RDR2 leftover, there is no phone in RDR3)
 	NATIVE_DECL void DRAW_LOW_QUALITY_PHOTO_TO_PHONE(BOOL p0, int photoRotation) { invoke<Void>(0xF1142E5D64B47802, p0, photoRotation); } // 0xF1142E5D64B47802 0xE9F2B68F b1207
 																																		  // Always returns 200.
 	NATIVE_DECL int _GET_MAX_NUMBER_OF_LOCAL_PHOTOS() { return invoke<int>(0x8E587FCD30E05592); } // 0x8E587FCD30E05592 b1207
