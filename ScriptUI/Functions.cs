@@ -11512,43 +11512,43 @@ namespace ScriptUI
 		public static void _HIDE_PED_WEAPONS(Ped ped, int p0, bool immediately) { Invoke(0xFCCC886EDE3C63EC, V(ped), V(p0), V(immediately)); }
 		public static void _SET_WEAPON_HOLSTERED(Ped ped, bool disableAnim) { Invoke(0x4820A6939D7CEF28, V(ped), V(disableAnim)); }
 		// attachPoint:
-		// enum eWeaponAttachPoint
-		// {
-		// 	WEAPON_ATTACH_POINT_INVALID = -1,
-		// 	WEAPON_ATTACH_POINT_HAND_PRIMARY = 0,
-		// 	WEAPON_ATTACH_POINT_HAND_SECONDARY = 1,
-		// 	WEAPON_ATTACH_POINT_PISTOL_R = 2,
-		// 	MAX_HAND_WEAPON_ATTACH_POINTS = 2,
-		// 	WEAPON_ATTACH_POINT_PISTOL_L = 3,
-		// 	WEAPON_ATTACH_POINT_KNIFE = 4,
-		// 	WEAPON_ATTACH_POINT_LASSO = 5,
-		// 	WEAPON_ATTACH_POINT_THROWER = 6,
-		// 	WEAPON_ATTACH_POINT_BOW = 7,
-		// 	WEAPON_ATTACH_POINT_BOW_ALTERNATE = 8,
-		// 	WEAPON_ATTACH_POINT_RIFLE = 9,
-		// 	WEAPON_ATTACH_POINT_RIFLE_ALTERNATE = 10,
-		// 	WEAPON_ATTACH_POINT_LANTERN = 11,
-		// 	WEAPON_ATTACH_POINT_TEMP_LANTERN = 12,
-		// 	WEAPON_ATTACH_POINT_MELEE = 13,
-		// 	MAX_SYNCED_WEAPON_ATTACH_POINTS = 13,
-		// 	WEAPON_ATTACH_POINT_HIP = 14,
-		// 	WEAPON_ATTACH_POINT_BOOT = 15,
-		// 	WEAPON_ATTACH_POINT_BACK = 16,
-		// 	WEAPON_ATTACH_POINT_FRONT = 17,
-		// 	WEAPON_ATTACH_POINT_SHOULDERSLING = 18,
-		// 	WEAPON_ATTACH_POINT_LEFTBREAST = 19,
-		// 	WEAPON_ATTACH_POINT_RIGHTBREAST = 20,
-		// 	WEAPON_ATTACH_POINT_LEFTARMPIT = 21,
-		// 	WEAPON_ATTACH_POINT_RIGHTARMPIT = 22,
-		// 	WEAPON_ATTACH_POINT_LEFTARMPIT_RIFLE = 23,
-		// 	WEAPON_ATTACH_POINT_SATCHEL = 24,
-		// 	WEAPON_ATTACH_POINT_LEFTARMPIT_BOW = 25,
-		// 	WEAPON_ATTACH_POINT_RIGHT_HAND_EXTRA = 26,
-		// 	WEAPON_ATTACH_POINT_LEFT_HAND_EXTRA = 27,
-		// 	WEAPON_ATTACH_POINT_RIGHT_HAND_AUX = 28,
-		// 	MAX_WEAPON_ATTACH_POINTS = 29
-		// };
-		public static void SET_CURRENT_PED_WEAPON(Ped ped, Hash weaponHash, bool equipNow, int attachPoint, bool p4, bool p5) { Invoke(0xADF692B254977C0C, V(ped), V(weaponHash), V(equipNow), V(attachPoint), V(p4), V(p5)); }
+		public enum WeaponAttachPoint : int
+		{
+			INVALID = -1,
+			FirstHand = 0,
+			SecondHand = 1,
+			PISTOL_R = 2,
+			MAX_HAND_WEAPON_ATTACH_POINTS = 2,
+			PISTOL_L = 3,
+			KNIFE = 4,
+			LASSO = 5,
+			THROWER = 6,
+			BOW = 7,
+			BOW_ALTERNATE = 8,
+			RIFLE = 9,
+			RIFLE_ALTERNATE = 10,
+			LANTERN = 11,
+			TEMP_LANTERN = 12,
+			MELEE = 13,
+			MAX_SYNCED_WEAPON_ATTACH_POINTS = 13,
+			HIP = 14,
+			BOOT = 15,
+			BACK = 16,
+			FRONT = 17,
+			SHOULDERSLING = 18,
+			LEFTBREAST = 19,
+			RIGHTBREAST = 20,
+			LEFTARMPIT = 21,
+			RIGHTARMPIT = 22,
+			LEFTARMPIT_RIFLE = 23,
+			SATCHEL = 24,
+			LEFTARMPIT_BOW = 25,
+			RIGHT_HAND_EXTRA = 26,
+			LEFT_HAND_EXTRA = 27,
+			RIGHT_HAND_AUX = 28,
+			MAX_WEAPON_ATTACH_POINTS = 29
+		};
+		public static void SET_CURRENT_PED_WEAPON(Ped ped, Hash weaponHash, bool equipNow, WeaponAttachPoint attachPoint, bool p4, bool p5) { Invoke(0xADF692B254977C0C, V(ped), V(weaponHash), V(equipNow), V((int)attachPoint), V(p4), V(p5)); }
 		// attachPoint: see SET_CURRENT_PED_WEAPON
 		public static bool GET_CURRENT_PED_WEAPON(Ped ped, Hash* weaponHash, bool p2, int attachPoint, bool p4) { return Invoke<bool>(0x3A87E44BB9A01D54, V(ped), V(weaponHash), V(p2), V(attachPoint), V(p4)); }
 		// Returns weaponObject, attachPoint: see SET_CURRENT_PED_WEAPON
@@ -11616,7 +11616,7 @@ namespace ScriptUI
 		public static void HIDE_PED_WEAPON_FOR_SCRIPTED_CUTSCENE(Ped ped, bool toggle) { Invoke(0x6F6981D2253C208F, V(ped), V(toggle)); }
 		public static void SET_PED_CURRENT_WEAPON_VISIBLE(Ped ped, bool visible, bool deselectWeapon, bool p3, bool p4) { Invoke(0x0725A4CCFDED9A70, V(ped), V(visible), V(deselectWeapon), V(p3), V(p4)); }
 		// attachPoint: see SET_CURRENT_PED_WEAPON
-		public static void _SET_PED_WEAPON_ATTACH_POINT_VISIBILITY(Ped ped, int attachPoint, bool visible) { Invoke(0x67E21ACC5C0C970C, V(ped), V(attachPoint), V(visible)); }
+		public static void _SET_PED_VISIBILITY(Ped ped, int attachPoint, bool visible) { Invoke(0x67E21ACC5C0C970C, V(ped), V(attachPoint), V(visible)); }
 		public static void _SET_PED_ALL_WEAPONS_VISIBILITY(Ped ped, bool visible) { Invoke(0x4F806A6CFED89468, V(ped), V(visible)); }
 		public static void SET_PED_DROPS_WEAPONS_WHEN_DEAD(Ped ped, bool toggle) { Invoke(0x476AE72C1D19D1A8, V(ped), V(toggle)); }
 		public static void _0x431240A58484D5D0(Ped ped, bool toggle) { Invoke(0x431240A58484D5D0, V(ped), V(toggle)); }

@@ -70,9 +70,9 @@ namespace CopyTool
 			}
 
 			string[] scripts = [
-				//"Player",
+				"Player",
 				//"Vehicle",
-				//"Weapon",
+				"Weapon",
 				//"Time",
 				//"Weather",
 				//"Other",
