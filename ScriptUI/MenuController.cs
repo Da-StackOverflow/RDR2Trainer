@@ -1,7 +1,6 @@
 ﻿using Bridge;
 using System.Collections.Generic;
 using static ScriptUI.Functions;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace ScriptUI
 {
