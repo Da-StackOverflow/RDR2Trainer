@@ -5,7 +5,7 @@ using System;
 
 namespace ScriptUI
 {
-	internal unsafe static class Native
+	public unsafe static class Native
 	{
 		#region DLLImport
 
@@ -74,7 +74,7 @@ namespace ScriptUI
 			_WorldGetAllPickups += worldGetAllPickups;
 		}
 
-		public static void Sleep(uint time)
+		internal static void Sleep(uint time)
 		{
 			_ThreadSleep(time);
 		}
@@ -95,7 +95,7 @@ namespace ScriptUI
 		private static int _bufferSize;
 		private static int _bufferPosition;
 
-		public static void Release()
+		internal static void Release()
 		{
 			FreeBuffer();
 			_ThreadSleep -= scriptWait;
@@ -180,7 +180,7 @@ namespace ScriptUI
 			return result;
 		}
 
-		public static byte* GetBytePtr(string s)
+		internal static byte* GetBytePtr(string s)
 		{
 			if (_stringPool.TryGetValue(s, out var offset))
 			{
@@ -202,17 +202,17 @@ namespace ScriptUI
 			return _GetGamePtr(globalId);
 		}
 
-		public static ulong V(void* ptr)
+		internal static ulong V(void* ptr)
 		{
 			return (ulong)ptr;
 		}
 
-		public static ulong V<T>(T value) where T : unmanaged
+		internal static ulong V<T>(T value) where T : unmanaged
 		{
 			return *(ulong*)&value;
 		}
 
-		public static ulong V(string value, bool draw = false)
+		internal static ulong V(string value, bool draw = false)
 		{
 			if (draw)
 			{
@@ -221,7 +221,7 @@ namespace ScriptUI
 			return VarString(GetBytePtr(value));
 		}
 
-		public static void Invoke(ulong function, params ulong[] args)
+		internal static void Invoke(ulong function, params ulong[] args)
 		{
 			_InitFunc(function);
 			for (int i = 0; i < args.Length; i++)
@@ -231,7 +231,7 @@ namespace ScriptUI
 			_Invoke();
 		}
 
-		public static T* PInvoke<T>(ulong function, params ulong[] args) where T : unmanaged
+		internal static T* PInvoke<T>(ulong function, params ulong[] args) where T : unmanaged
 		{
 			_InitFunc(function);
 			for (int i = 0; i < args.Length; i++)
@@ -241,7 +241,7 @@ namespace ScriptUI
 			return (T*)_Invoke();
 		}
 
-		public static T Invoke<T>(ulong function, params ulong[] args) where T : unmanaged
+		internal static T Invoke<T>(ulong function, params ulong[] args) where T : unmanaged
 		{
 			return *PInvoke<T>(function, args);
 		}

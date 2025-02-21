@@ -31,7 +31,11 @@
   <ItemGroup>
     <Compile Include="AddCash.cs" />
     <Compile Include="AddHonor.cs" />
+    <Compile Include="BulletTime.cs" />
+    <Compile Include="ChangePlayerModel.cs" />
     <Compile Include="Entry.cs" />
+    <Compile Include="ClearWanted.cs" />
+    <Compile Include="EveryoneIgnored.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

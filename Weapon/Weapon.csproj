@@ -29,8 +29,10 @@
     <Reference Include="Microsoft.CSharp" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DropCurrentWeapon.cs" />
     <Compile Include="Entry.cs" />
     <Compile Include="GetWeapon.cs" />
+    <Compile Include="NoReload.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

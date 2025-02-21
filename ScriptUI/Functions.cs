@@ -8217,15 +8217,18 @@ namespace ScriptUI
 		public static void _SPECIAL_ABILITY_START_RESTORE(Player player, int abilityType, bool p2) { Invoke(0x1D77B47AFA584E90, V(player), V(abilityType), V(p2)); }
 		public static void _SET_SPECIAL_ABILITY_MULTIPLIER(Player player, float multiplier) { Invoke(0x5A498FCA232F71E1, V(player), V(multiplier)); }
 		public static float _GET_PLAYER_SPECIAL_ABILITY_MULTIPLIER(Player player) { return Invoke<float>(0xAB3773E7AA1E9DCC, V(player)); }
-		// SPECIAL_ABILITY_NONE = -1,
-		// SPECIAL_ABILITY_CAR_SLOWDOWN,
-		// SPECIAL_ABILITY_RAGE,
-		// SPECIAL_ABILITY_BULLET_TIME,
-		// SPECIAL_ABILITY_SNAPSHOT,
-		// SPECIAL_ABILITY_INSULT,
-		// SPECIAL_ABILITY_DEADEYE,
-		// SPECIAL_ABILITY_REVIVE
-		public static void _SET_SPECIAL_ABILITY_TYPE(Player player, int type) { Invoke(0x00BA333DA05ADC23, V(player), V(type)); }
+		public enum SPECIAL_ABILITY : int
+		{
+			NONE = -1,
+			CAR_SLOWDOWN,
+			RAGE,
+			BULLET_TIME,
+			SNAPSHOT,
+			INSULT,
+			DEADEYE,
+			REVIVE
+		}
+		public static void _SET_SPECIAL_ABILITY_TYPE(Player player, SPECIAL_ABILITY type) { Invoke(0x00BA333DA05ADC23, V(player), V((int)type)); }
 		public static void _0x22B3CABEDDB538B2(Player player, float p1) { Invoke(0x22B3CABEDDB538B2, V(player), V(p1)); }
 		// durationCost: per second
 		public static void _SET_SPECIAL_ABILITY_DURATION_COST(Player player, float durationCost) { Invoke(0xB783F75940B23014, V(player), V(durationCost)); }
