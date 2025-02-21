@@ -71,11 +71,11 @@ namespace CopyTool
 
 			string[] scripts = [
 				"Player",
-				//"Vehicle",
+				"Vehicle",
 				"Weapon",
-				//"Time",
-				//"Weather",
-				//"Other",
+				"Time",
+				"Weather",
+				"Other",
 			];
 
 			try
