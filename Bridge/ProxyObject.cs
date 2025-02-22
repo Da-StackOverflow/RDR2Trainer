@@ -39,11 +39,6 @@ namespace Bridge
 			_entries = [];
 		}
 
-		~ProxyObject()
-		{
-			_controller?.Dispose();
-		}
-
 		private bool _isDisposed = false;
 		public void Dispose()
 		{
