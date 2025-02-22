@@ -44,13 +44,17 @@ namespace Bridge
 			_controller?.Dispose();
 		}
 
+		private bool _isDisposed = false;
 		public void Dispose()
 		{
+			if (_isDisposed)
+			{
+				return;
+			}
 			_controller?.Dispose();
 			_controller = null;
-			_entries.Clear();
-			_assemblyList.Clear();
 			GC.SuppressFinalize(this);
+			_isDisposed = true;
 		}
 
 		public static void Unload(ProxyObject domain)
