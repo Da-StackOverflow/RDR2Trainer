@@ -83,6 +83,15 @@ namespace ScriptUI
 			return minValue + (int)(Generate() % (maxValue - minValue + 1));
 		}
 
+		public static float Next(float minValue, float maxValue)
+		{
+			if (minValue > maxValue)
+			{
+				(minValue, maxValue) = (maxValue, minValue);
+			}
+			return minValue + Generate() / (float)uint.MaxValue * (maxValue - minValue) ;
+		}
+
 		public static int Next(uint maxValue)
 		{
 			return (int)(Generate() % (maxValue + 1));

@@ -31,12 +31,24 @@
   <ItemGroup>
     <Compile Include="AddCash.cs" />
     <Compile Include="AddHonor.cs" />
-    <Compile Include="BulletTime.cs" />
     <Compile Include="ChangePlayerModel.cs" />
     <Compile Include="Entry.cs" />
     <Compile Include="ClearWanted.cs" />
     <Compile Include="EveryoneIgnored.cs" />
+    <Compile Include="FastHeal.cs" />
+    <Compile Include="FixPlayer.cs" />
+    <Compile Include="Invincible.cs" />
+    <Compile Include="NeverWanted.cs" />
+    <Compile Include="Noiseless.cs" />
+    <Compile Include="PlayerResources.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ShowMapMarkPointValue.cs" />
+    <Compile Include="SpawnPed.cs" />
+    <Compile Include="SuperJump.cs" />
+    <Compile Include="Teleport.cs" />
+    <Compile Include="TeleportToMarker.cs" />
+    <Compile Include="UnlimAbility.cs" />
+    <Compile Include="UnlimStamina.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Bridge\Bridge.csproj">

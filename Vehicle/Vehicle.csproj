@@ -34,7 +34,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Entry.cs" />
+    <Compile Include="HorseInvincible.cs" />
+    <Compile Include="HorseUnlimStamina.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SpawnVehicle.cs" />
+    <Compile Include="VehicleBoost.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Bridge\Bridge.csproj">

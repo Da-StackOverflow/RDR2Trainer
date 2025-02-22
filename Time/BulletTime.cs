@@ -1,7 +1,7 @@
 ﻿using ScriptUI;
 using static ScriptUI.Functions;
 
-namespace Player
+namespace Time
 {
 	internal sealed partial class BulletTime : SwitchItem
 	{

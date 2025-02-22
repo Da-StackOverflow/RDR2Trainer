@@ -33,7 +33,10 @@
     <Compile Include="Entry.cs" />
     <Compile Include="GetWeapon.cs" />
     <Compile Include="NoReload.cs" />
+    <Compile Include="PowerfullGuns.cs" />
+    <Compile Include="PowerfullMelee.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="TransportGuns.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Bridge\Bridge.csproj">
