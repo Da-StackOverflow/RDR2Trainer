@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace ScriptUI
 {
@@ -22,8 +23,16 @@ namespace ScriptUI
 			Caption.OnDraw();
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		internal void SetDirty()
+		{
+			Caption.SetModified();
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public abstract void AddItem<T>(T item) where T : ExecuteItem;
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal void OnInput(KeyCode key)
 		{
 			int itemsLeft = _itemCount % ItemsMaxCountPerPage;
@@ -84,6 +93,7 @@ namespace ScriptUI
 			
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public override void AddItem<T>(T item)
 		{
 			if (item is null)
@@ -118,6 +128,7 @@ namespace ScriptUI
 			Caption.MaxPage = _itemCount / ItemsMaxCountPerPage + (_itemCount % ItemsMaxCountPerPage != 0 ? 1 : 0);
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal override void OnDraw()
 		{
 			base.OnDraw();
@@ -130,11 +141,13 @@ namespace ScriptUI
 			}
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		protected override void ProcessExecute(int index)
 		{
 			_items[index].Execute();
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void Update()
 		{
 			for (int i = 0; i < _switchItemCount; i++)
@@ -159,6 +172,7 @@ namespace ScriptUI
 			_refreshItemFunc = refreshItemFunc;
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void SetItemNums(int num)
 		{
 			_activeItemInActivePage = 0;
@@ -199,6 +213,7 @@ namespace ScriptUI
 			}
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal sealed override void OnDraw()
 		{
 			base.OnDraw();
@@ -211,11 +226,13 @@ namespace ScriptUI
 			}
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		protected sealed override void ProcessExecute(int index)
 		{
 			_items[index].Execute();
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public sealed override void AddItem<T1>(T1 item)
 		{
 			if (item is null)
@@ -256,6 +273,7 @@ namespace ScriptUI
 
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void Update()
 		{
 			for (int i = 0; i < _itemCount; i++)
