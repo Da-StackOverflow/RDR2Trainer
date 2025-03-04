@@ -1,105 +1,153 @@
-﻿using System;
+﻿using System.Runtime.CompilerServices;
 
 namespace ScriptUI
 {
 	public static class Random
 	{
-		private const int N = 624;
-		private const int M = 397;
-		private const uint MATRIX_A = 0x9908b0df; // logical right shift
-		private const uint UPPER_MASK = 0x80000000; // most significant w-bit
-		private const uint LOWER_MASK = 0x7fffffff; // least significant w-bit
+		private static readonly ulong[] state = new ulong[4];
 
-		private static readonly uint[] mt = new uint[N]; // the array for the state vector
-		private static int mti = N + 1; // mti==N+1 means mt[N] is not initialized
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static void ResetSeed(ulong seed)
+		{
+			ulong sm64 = seed;
+			for (int i = 0; i < 4; i++)
+			{
+				state[i] = SplitMix64(ref sm64);
+			}
+		}
 
 		static Random()
 		{
-			Initialize((uint)Environment.TickCount);
+			ResetSeed((ulong)System.DateTime.Now.Ticks);
 		}
 
-		public static void Initialize(uint seed)
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		private static ulong SplitMix64(ref ulong x)
 		{
-			mt[0] = seed & 0xffffffff; // for >32 bit machines
-			for (int i = 1; i < N; i++)
-			{
-				mt[i] = (1812433299U * (mt[i - 1] ^ (mt[i - 1] >> 30)) + (uint)i);
-				mt[i] &= 0xffffffff; // for >32 bit machines
-			}
-			mti = N;
+			ulong z = x += 0x9E3779B97F4A7C15;
+			z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9;
+			z = (z ^ (z >> 27)) * 0x94D049BB133111EB;
+			return z ^ (z >> 31);
 		}
 
-		private static void GenerateNumbers()
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		private static ulong RotateLeft(ulong value, int offset) => (value << offset) | (value >> (64 - offset));
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		private static ulong BigMul(ulong a, ulong b, out ulong low)
 		{
-			for (int i = 0; i < N - M; i++)
-			{
-				uint y = (mt[i] & UPPER_MASK) | (mt[i + 1] & LOWER_MASK);
-				mt[i] = mt[i + M] ^ (y >> 1) ^ (y % 2 == 0 ? 0 : MATRIX_A);
-			}
-			for (int i = N - M; i < N - 1; i++)
-			{
-				uint y = (mt[i] & UPPER_MASK) | (mt[i + 1] & LOWER_MASK);
-				mt[i] = mt[i + (M - N)] ^ (y >> 1) ^ (y % 2 == 0 ? 0 : MATRIX_A);
-			}
-			uint y1 = (mt[N - 1] & UPPER_MASK) | (mt[0] & LOWER_MASK);
-			mt[N - 1] = mt[M - 1] ^ (y1 >> 1) ^ (y1 % 2 == 0 ? 0 : MATRIX_A);
-			mti = 0;
+			low = a * b;
+			return ((a >> 32) * (b >> 32)) + ((a >> 32) * (uint)b) + ((b >> 32) * (uint)a);
 		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static ulong NextUInt64()
+		{
+			ulong result = RotateLeft(state[1] * 5, 7) * 9;
+			ulong t = state[1] << 17;
+
+			state[2] ^= state[0];
+			state[3] ^= state[1];
+			state[1] ^= state[2];
+			state[0] ^= state[3];
+
+			state[2] ^= t;
+			state[3] = RotateLeft(state[3], 45);
+
+			return result;
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static ulong NextUInt64(ulong maxValue)
+		{
+			ulong randomProduct = BigMul(maxValue, NextUInt64(), out ulong lowPart);
+
+			if (lowPart < maxValue)
+			{
+				ulong remainder = (0ul - maxValue) % maxValue;
+
+				while (lowPart < remainder)
+				{
+					randomProduct = BigMul(maxValue, NextUInt64(), out lowPart);
+				}
+			}
+
+			return randomProduct;
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static ulong NextUInt64(ulong minValue, ulong maxValue) => NextUInt64(maxValue - minValue) + minValue;
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static uint NextUInt32() => (uint)(NextUInt64() >> 32);
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static uint NextUInt32(uint maxValue)
+		{
+			ulong randomProduct = (ulong)maxValue * NextUInt32();
+			uint lowPart = (uint)randomProduct;
+
+			if (lowPart < maxValue)
+			{
+				uint remainder = (0u - maxValue) % maxValue;
+
+				while (lowPart < remainder)
+				{
+					randomProduct = (ulong)maxValue * NextUInt32();
+					lowPart = (uint)randomProduct;
+				}
+			}
+
+			return (uint)(randomProduct >> 32);
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static uint NextUInt32(uint minValue, uint maxValue) => (NextUInt32(maxValue - minValue) + minValue);
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static int Next() => (int)(NextUInt64() >> 33);
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static int Next(int maxValue) => (int)NextUInt32((uint)maxValue);
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static int Next(int minValue, int maxValue) => (int)NextUInt32((uint)(maxValue - minValue)) + minValue;
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static long NextInt64() => (long)(NextUInt64() >> 1);
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static long NextInt64(long maxValue) => (long)NextUInt64((ulong)maxValue);
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static long NextInt64(long minValue, long maxValue) => (long)NextUInt64((ulong)(maxValue - minValue)) + minValue;
 
 		/// <summary>
-		/// [0, uint.MaxValue]
+		/// 64 位整数有 64 位二进制精度，但double只能精确表示 53 位。
 		/// </summary>
-		/// <returns></returns>
-		private static uint Generate()
-		{
-			if (mti >= N) // generate N numbers at one time
-			{
-				if (mti == N + 1) // if init_genrand() has not been called,
-					Initialize(5489U); // a default initial seed is used
+		/// <returns>[0, 1]</returns>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static double NextDouble() => (NextUInt64() >> 11) * (1.0 / (1ul << 53 - 1));
 
-				GenerateNumbers();
-			}
+		/// <summary>
+		/// 64 位整数有 64 位二进制精度，但double只能精确表示 53 位。
+		/// </summary>
+		/// <returns>[0, 1)</returns>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static double NextDouble2() => (NextUInt64() >> 11) * (1.0 / (1ul << 53));
 
-			uint y = mt[mti++];
-			// Tempering
-			y ^= (y >> 11);
-			y ^= (y << 7) & 0x9d2c5680;
-			y ^= (y << 15) & 0xefc60000;
-			y ^= (y >> 18);
-			return y;
-		}
+		/// <summary>
+		/// 64 位整数有 64 位二进制精度，但double只能精确表示 24 位。
+		/// </summary>
+		/// <returns>[0, 1]</returns>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static float NextFloat() => (NextUInt64() >> 40) * (1.0f / (1u << 24 - 1));
 
-		public static int Next()
-		{
-			return (int)Generate();
-		}
-
-		public static int Next(int minValue, int maxValue)
-		{
-			if (minValue > maxValue)
-			{
-				(minValue, maxValue) = (maxValue, minValue);
-			}
-			return minValue + (int)(Generate() % (maxValue - minValue + 1));
-		}
-
-		public static float Next(float minValue, float maxValue)
-		{
-			if (minValue > maxValue)
-			{
-				(minValue, maxValue) = (maxValue, minValue);
-			}
-			return minValue + Generate() / (float)uint.MaxValue * (maxValue - minValue) ;
-		}
-
-		public static int Next(uint maxValue)
-		{
-			return (int)(Generate() % (maxValue + 1));
-		}
-
-		public static double NextDouble()
-		{
-			return Generate() / (double)uint.MaxValue;
-		}
+		/// <summary>
+		/// 64 位整数有 64 位二进制精度，但double只能精确表示 24 位。
+		/// </summary>
+		/// <returns>[0, 1)</returns>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static float NextFloat2() => (NextUInt64() >> 40) * (1.0f / (1u << 24));
 	}
 }

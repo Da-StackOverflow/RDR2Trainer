@@ -23,7 +23,7 @@ namespace Player
 					Wait(10);
 				}
 				Vector3 coords = GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(PlayerPed, 0.0f, 3.0f, -0.3f);
-				var ped = CREATE_PED(model, coords.X, coords.Y, coords.Z, Random.Next(0.0f, 360.0f), false, false, false, false);
+				var ped = CREATE_PED(model, coords.X, coords.Y, coords.Z, Random.Next(0, 360), false, false, false, false);
 				_SET_RANDOM_OUTFIT_VARIATION(ped, true);
 				SET_PED_AS_NO_LONGER_NEEDED(&ped);
 				SET_MODEL_AS_NO_LONGER_NEEDED(model);

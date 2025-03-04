@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 using static ScriptUI.Functions;
 
 namespace ScriptUI
@@ -32,6 +33,7 @@ namespace ScriptUI
 			FontSize = height / 150.0f;
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal void SetPosition(float x, float y)
 		{
 			Position.X = x;
@@ -39,12 +41,14 @@ namespace ScriptUI
 			TextY = Position.Y - Size.Y / 3.0f;
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal virtual void OnDraw(bool isSelected = false)
 		{
 			PaintText(Text, 0.01f, TextY, FontSize, TextColor.R, TextColor.G, TextColor.B, TextColor.A);
 			DRAW_RECT(Position.X, Position.Y, Size.X, Size.Y, BGColor.R, BGColor.G, BGColor.B, BGColor.A, true, true);
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal static void PaintText(string text, float x, float y, float fontSize, int r, int g, int b, int a)
 		{
 			_BG_SET_TEXT_SCALE(0, fontSize);
@@ -52,6 +56,7 @@ namespace ScriptUI
 			_BG_DISPLAY_TEXT(text, x, y);
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal unsafe static void PaintText(byte* text, float x, float y, float fontSize, int r, int g, int b, int a)
 		{
 			_BG_SET_TEXT_SCALE(0, fontSize);
@@ -59,6 +64,7 @@ namespace ScriptUI
 			_BG_DISPLAY_TEXT(text, x, y);
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		protected static void Wait(uint ms)
 		{
 			Native.Sleep(ms);
@@ -105,6 +111,7 @@ namespace ScriptUI
 		{
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal unsafe override void OnDraw(bool isSelected = false)
 		{
 			base.OnDraw(isSelected);
@@ -141,11 +148,13 @@ namespace ScriptUI
 
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal void Execute()
 		{
 			OnExecute();
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		protected void SetTips(string tips, long ms = 3000)
 		{
 			MenuController.Instance.SetTips(tips, ms);
@@ -153,6 +162,7 @@ namespace ScriptUI
 
 		protected abstract void OnExecute();
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal override void OnDraw(bool isSelected = false)
 		{
 			if (isSelected)
@@ -175,6 +185,7 @@ namespace ScriptUI
 			
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal sealed override void OnDraw(bool isSelected = false)
 		{
 			base.OnDraw(isSelected);
@@ -197,6 +208,7 @@ namespace ScriptUI
 			_menuGetter = menuGetter;
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		protected sealed override void OnExecute()
 		{
 			MenuController.Instance.PushMenu(_menuGetter?.Invoke());
@@ -211,6 +223,7 @@ namespace ScriptUI
 			_menuGetter = menuGetter;
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		protected sealed override void OnExecute()
 		{
 			MenuController.Instance.PushMenu(_menuGetter?.Invoke());
@@ -223,6 +236,7 @@ namespace ScriptUI
 		{
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal sealed override void OnDraw(bool isSelected = false)
 		{
 			base.OnDraw(isSelected);
@@ -241,6 +255,7 @@ namespace ScriptUI
 			
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		protected sealed override void OnExecute()
 		{
 			IsActive = !IsActive;
@@ -254,9 +269,13 @@ namespace ScriptUI
 			}
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		protected abstract void OnActive();
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		protected abstract void OnInactive();
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal sealed override void OnDraw(bool isSelected = false)
 		{
 			base.OnDraw(isSelected);
@@ -292,6 +311,7 @@ namespace ScriptUI
 		{
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal void Update()
 		{
 			if (IsActive)
@@ -300,13 +320,16 @@ namespace ScriptUI
 			}
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		protected abstract void OnUpdate();
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		protected override void OnActive()
 		{
 
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		protected override void OnInactive()
 		{
 
