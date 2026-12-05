@@ -24,7 +24,7 @@ namespace Player
 				ulong bcp2 = *ptr2;
 				*ptr1 = *ptr2 = model;
 				Wait(1000);
-				_SET_RANDOM_OUTFIT_VARIATION(PlayerPed, true);
+				SpawnPed.ApplyPedAppearance(PlayerPed, _info);
 				if (GET_ENTITY_MODEL(PlayerPed) != model)
 				{
 					*ptr1 = bcp1;

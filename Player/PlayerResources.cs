@@ -9,6 +9,7 @@ namespace Player
 		Dog = 0x04,
 		Fish = 0x02,
 		OtherAnimal = 0x08,
+		LegendaryAnimal = 0x10,
 		CutscenePerson = 0x81,
 		YoungFemale = 0x82,
 		MiddleFemale = 0x84,
@@ -24,21 +25,30 @@ namespace Player
 		public readonly string HashKey;
 		public readonly string Name;
 		public readonly PedType Type;
+		/// <summary>-1 = random outfit; 0+ = _EQUIP_META_PED_OUTFIT_PRESET index.</summary>
+		public readonly int OutfitPreset;
+		/// <summary>Non-zero = metaped outfit hash (_EQUIP_META_PED_OUTFIT / request-apply). Takes priority over OutfitPreset.</summary>
+		public readonly uint OutfitHash;
 
-		public PedInfo(string hashKey, string name, PedType type)
+		public PedInfo(string hashKey, string name, PedType type, int outfitPreset = -1, uint outfitHash = 0)
 		{
 			HashKey = hashKey;
 			Name = name;
 			Type = type;
+			OutfitPreset = outfitPreset;
+			OutfitHash = outfitHash;
 		}
+
+		public bool HasFixedOutfit => OutfitHash != 0 || OutfitPreset >= 0;
 
 		public ItemInfo ToItemInfo() => new(Name, HashKey);
 
-		public bool IsAnimal => Type is PedType.Horse or PedType.Dog or PedType.Fish or PedType.OtherAnimal;
+		public bool IsAnimal => Type is PedType.Horse or PedType.Dog or PedType.Fish or PedType.OtherAnimal or PedType.LegendaryAnimal;
 		public bool IsHorse => Type == PedType.Horse;
 		public bool IsFish => Type == PedType.Fish;
 		public bool IsDog => Type == PedType.Dog;
 		public bool IsOtherAnimal => Type == PedType.OtherAnimal;
+		public bool IsLegendaryAnimal => Type == PedType.LegendaryAnimal;
 		public bool IsPerson => !IsAnimal;
 		public bool IsCutscenePerson => Type == PedType.CutscenePerson;
 		public bool IsYoungFemale => Type == PedType.YoungFemale;
@@ -49,7 +59,7 @@ namespace Player
 		public bool IsOldMale => Type == PedType.OldMale;
 		public bool IsMisc => Type == PedType.Misc;
 
-		public bool Equals(PedInfo other) => HashKey == other.HashKey && Name == other.Name && Type == other.Type;
+		public bool Equals(PedInfo other) => HashKey == other.HashKey && Name == other.Name && Type == other.Type && OutfitPreset == other.OutfitPreset && OutfitHash == other.OutfitHash;
 	}
 
 	internal static partial class PlayerResources
@@ -159,7 +169,10 @@ namespace Player
 			new ("A_C_BEAR_01", "大灰熊", PedType.OtherAnimal),
 			new ("A_C_BEARBLACK_01", "黑熊", PedType.OtherAnimal),
 			new ("A_C_BEAVER_01", "河狸", PedType.OtherAnimal),
-			new ("A_C_BIGHORNRAM_01", "大角公羊", PedType.OtherAnimal),
+			new ("A_C_BIGHORNRAM_01", "盘羊（公）", PedType.OtherAnimal, 0),
+			new ("A_C_BIGHORNRAM_01", "盘羊（母）", PedType.OtherAnimal, 2),
+			// Mountain adult ram (big curled horns). Distinct from legendary preset 12.
+			new ("A_C_BIGHORNRAM_01", "大角盘羊", PedType.OtherAnimal, -1, 0xBB5E687A),
 			new ("A_C_BLUEJAY_01", "蓝松鸦", PedType.OtherAnimal),
 			new ("A_C_BOAR_01", "野猪", PedType.OtherAnimal),
 			new ("A_C_BUCK_01", "公白尾鹿", PedType.OtherAnimal),
@@ -197,7 +210,9 @@ namespace Player
 			new ("A_C_DUCK_01", "绿头鸭", PedType.OtherAnimal),
 			new ("A_C_EAGLE_01", "白头雕", PedType.OtherAnimal),
 			new ("A_C_EGRET_01", "棕颈鹭", PedType.OtherAnimal),
-			new ("A_C_ELK_01", "麋鹿", PedType.OtherAnimal),
+			// Preset 0 = cow; 1 = legendary; 4/5 = rocky-mountain bull (antlers).
+			new ("A_C_ELK_01", "公麋鹿", PedType.OtherAnimal, 4),
+			new ("A_C_ELK_01", "母麋鹿", PedType.OtherAnimal, 0),
 			new ("A_C_FISHBLUEGIL_01_MS", "蓝鳃太阳鱼 大", PedType.Fish),
 			new ("A_C_FISHBLUEGIL_01_SM", "蓝鳃太阳鱼 小", PedType.Fish),
 			new ("A_C_FISHBULLHEADCAT_01_MS", "大头鲶鱼（大）", PedType.Fish),
@@ -235,7 +250,9 @@ namespace Player
 			new ("A_C_IGUANADESERT_01", "沙漠鬣蜥", PedType.OtherAnimal),
 			new ("A_C_JAVELINA_01", "领西猯", PedType.OtherAnimal),
 			new ("A_C_LOON_01", "普通潜鸟", PedType.OtherAnimal),
-			new ("A_C_MOOSE_01", "西部驼鹿", PedType.OtherAnimal),
+			// Presets 0/1 = cow; 3/4 = bull (antlers); 6 = legendary.
+			new ("A_C_MOOSE_01", "公驼鹿", PedType.OtherAnimal, 3),
+			new ("A_C_MOOSE_01", "母驼鹿", PedType.OtherAnimal, 0),
 			new ("A_C_MUSKRAT_01", "美国麝鼠", PedType.OtherAnimal),
 			new ("A_C_ORIOLE_01", "黄鹂", PedType.OtherAnimal),
 			new ("A_C_OWL_01", "大角鸮(猫头鹰)", PedType.OtherAnimal),
@@ -248,7 +265,9 @@ namespace Player
 			new ("A_C_PIGEON", "岩鸽", PedType.OtherAnimal),
 			new ("A_C_POSSUM_01", "负鼠", PedType.OtherAnimal),
 			new ("A_C_PRAIRIECHICKEN_01", "草原松鸡", PedType.OtherAnimal),
-			new ("A_C_PRONGHORN_01", "母叉角羚", PedType.OtherAnimal),
+			// Preset 1 = legendary; 2+ ewe coats; 10+ buck coats.
+			new ("A_C_PRONGHORN_01", "公叉角羚", PedType.OtherAnimal, 10),
+			new ("A_C_PRONGHORN_01", "母叉角羚", PedType.OtherAnimal, 2),
 			new ("A_C_QUAIL_01", "鹌鹑", PedType.OtherAnimal),
 			new ("A_C_RABBIT_01", "野兔", PedType.OtherAnimal),
 			new ("A_C_RACCOON_01", "浣熊", PedType.OtherAnimal),
@@ -282,6 +301,33 @@ namespace Player
 			new ("A_C_WOLF_SMALL", "大灰狼 小", PedType.OtherAnimal),
 			new ("A_C_WOODPECKER_01", "啄木鸟", PedType.OtherAnimal),
 			new ("A_C_WOODPECKER_02", "啄木鸟 2", PedType.OtherAnimal),
+
+			#region 传说动物（仅用故事模式 A_C 资源；MP_A_C 线上皮在未解锁线上资源时会隐形）
+			new ("A_C_ALLIGATOR_02", "传说公牛鳄", PedType.LegendaryAnimal, 0),
+			new ("A_C_BEAR_01", "传说灰熊", PedType.LegendaryAnimal, 2),
+			new ("A_C_BEAR_01", "传说灰熊（白）", PedType.LegendaryAnimal, 4),
+			new ("A_C_BEAVER_01", "传说河狸", PedType.LegendaryAnimal, 1),
+			new ("A_C_BIGHORNRAM_01", "传说盘羊", PedType.LegendaryAnimal, 12),
+			new ("A_C_BOARLEGENDARY_01", "传说大野猪", PedType.LegendaryAnimal, 0),
+			new ("A_C_BUFFALO_01", "传说野牛", PedType.LegendaryAnimal, 4),
+			new ("A_C_BUFFALO_TATANKA_01", "传说塔坦卡野牛", PedType.LegendaryAnimal, 0),
+			new ("A_C_COUGAR_01", "传说美洲狮（虎纹）", PedType.LegendaryAnimal, 2),
+			new ("A_C_COUGAR_01", "传说美洲狮（贾瓜罗）", PedType.LegendaryAnimal, 5),
+			new ("A_C_COYOTE_01", "传说郊狼", PedType.LegendaryAnimal, 1),
+			new ("A_C_ELK_01", "传说麋鹿", PedType.LegendaryAnimal, 1),
+			new ("A_C_FOX_01", "传说狐狸", PedType.LegendaryAnimal, 3),
+			new ("A_C_LIONMANGY_01", "癞皮狮", PedType.LegendaryAnimal, 0),
+			new ("A_C_MOOSE_01", "传说驼鹿", PedType.LegendaryAnimal, 6),
+			// Invalid A_C_LEGENDARYPANTHER_* models stay invisible; use A_C_PANTHER coats.
+			new ("A_C_PANTHER_01", "传说山狮", PedType.LegendaryAnimal, -1, 0xA42510AC),
+			new ("A_C_PANTHER_01", "传说山狮（花纹）", PedType.LegendaryAnimal, -1, 0xF2EB40BD),
+			new ("A_C_PANTHER_01", "传说山狮（佛罗里达）", PedType.LegendaryAnimal, -1, 0x3F1A3217),
+			new ("A_C_PRONGHORN_01", "传说叉角羚", PedType.LegendaryAnimal, 1),
+			new ("A_C_SNAKE_01", "传说蟒蛇", PedType.LegendaryAnimal, 3),
+			new ("A_C_SNAKEBLACKTAILRATTLE_01", "传说响尾蛇", PedType.LegendaryAnimal, 1),
+			new ("A_C_WOLF", "传说狼", PedType.LegendaryAnimal, 3),
+			#endregion 传说动物
+
 			new ("A_F_M_ARMCHOLERACORPSE_01", "犰狳镇霍乱尸体", PedType.MiddleFemale),
 			new ("A_F_M_ARMTOWNFOLK_01", "犰狳镇镇民", PedType.MiddleFemale),
 			new ("A_F_M_ARMTOWNFOLK_02", "犰狳镇镇民 2", PedType.MiddleFemale),

@@ -9,7 +9,7 @@ namespace ScriptUI
 		public string Text;
 		internal Vector2 Position;
 		internal readonly Vector2 Size;
-		internal readonly Color TextColor = Color.Black;
+		internal readonly Color TextColor = Color.White;
 		internal Color BGColor;
 		internal readonly float FontSize;
 		internal float TextY;
@@ -44,24 +44,42 @@ namespace ScriptUI
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal virtual void OnDraw(bool isSelected = false)
 		{
+			// RDR2 draws text immediately (unlike GTA5 deferred text), so rect must come first.
+			DRAW_RECT(Position.X, Position.Y, Size.X, Size.Y, BGColor.R, BGColor.G, BGColor.B, BGColor.A, false, false);
 			PaintText(Text, 0.01f, TextY, FontSize, TextColor.R, TextColor.G, TextColor.B, TextColor.A);
-			DRAW_RECT(Position.X, Position.Y, Size.X, Size.Y, BGColor.R, BGColor.G, BGColor.B, BGColor.A, true, true);
+		}
+
+		// RDR2 has no SET_TEXT_OUTLINE; a single soft drop shadow keeps Chinese glyphs readable.
+		private const float ShadowOffset = 0.0008f;
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		private static void DrawTextLayer(string text, float x, float y, float fontSize, int r, int g, int b, int a)
+		{
+			_BG_SET_TEXT_SCALE(0, fontSize);
+			_BG_SET_TEXT_COLOR(r, g, b, a);
+			_BG_DISPLAY_TEXT(text, x, y);
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		private static unsafe void DrawTextLayer(byte* text, float x, float y, float fontSize, int r, int g, int b, int a)
+		{
+			_BG_SET_TEXT_SCALE(0, fontSize);
+			_BG_SET_TEXT_COLOR(r, g, b, a);
+			_BG_DISPLAY_TEXT(text, x, y);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal static void PaintText(string text, float x, float y, float fontSize, int r, int g, int b, int a)
 		{
-			_BG_SET_TEXT_SCALE(0, fontSize);
-			_BG_SET_TEXT_COLOR(r, g, b, a);
-			_BG_DISPLAY_TEXT(text, x, y);
+			DrawTextLayer(text, x + ShadowOffset, y + ShadowOffset, fontSize, 0, 0, 0, a);
+			DrawTextLayer(text, x, y, fontSize, r, g, b, a);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal static unsafe void PaintText(byte* text, float x, float y, float fontSize, int r, int g, int b, int a)
 		{
-			_BG_SET_TEXT_SCALE(0, fontSize);
-			_BG_SET_TEXT_COLOR(r, g, b, a);
-			_BG_DISPLAY_TEXT(text, x, y);
+			DrawTextLayer(text, x + ShadowOffset, y + ShadowOffset, fontSize, 0, 0, 0, a);
+			DrawTextLayer(text, x, y, fontSize, r, g, b, a);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -181,8 +199,8 @@ namespace ScriptUI
 		{
 			if (isSelected)
 			{
+				DRAW_RECT(Position.X, Position.Y, Size.X, Size.Y, OnSelectBGColor.R, OnSelectBGColor.G, OnSelectBGColor.B, OnSelectBGColor.A, false, false);
 				PaintText(Text, 0.01f, TextY, FontSize, OnSelectTextColor.R, OnSelectTextColor.G, OnSelectTextColor.B, OnSelectTextColor.A);
-				DRAW_RECT(Position.X, Position.Y, Size.X, Size.Y, OnSelectBGColor.R, OnSelectBGColor.G, OnSelectBGColor.B, OnSelectBGColor.A, true, true);
 			}
 			else
 			{
@@ -262,7 +280,8 @@ namespace ScriptUI
 		protected bool IsActive = false;
 		private const string ActiveText = "[已激活]";
 		private const string InactiveText = "[未激活]";
-		private readonly Color ActiveTextColor = Color.Lime;
+		// Lime on Lime/Green rows is unreadable; yellow matches selected accent and stays visible.
+		private readonly Color ActiveTextColor = Color.Yellow;
 
 		protected SwitchItem(string title) : base(title)
 		{

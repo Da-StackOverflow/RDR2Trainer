@@ -126,12 +126,10 @@ namespace ScriptUI
 		{
 			if (Time.Now < _statusTextMaxTicks)
 			{
-				_BG_SET_TEXT_SCALE(0, 0.5f);
-				_BG_SET_TEXT_COLOR(255, 255, 255, 255);
 				fixed (byte* ptr = _statusTextBytes)
 				{
-					_BG_DISPLAY_TEXT(ptr, 0.5f, 0.5f);
-				}	
+					MenuItem.PaintText(ptr, 0.5f, 0.5f, 0.5f, 255, 255, 255, 255);
+				}
 			}
 		}
 

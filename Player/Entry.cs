@@ -1,16 +1,37 @@
-﻿using ScriptUI;
+﻿using System;
+using System.Linq;
+using ScriptUI;
 using static Player.PlayerResources;
 
 namespace Player
 {
 	public sealed class Entry : AScriptEntry
 	{
+		private static string SpeciesSortKey(PedInfo info)
+		{
+			var key = info.HashKey;
+			if (key.StartsWith("MP_", StringComparison.OrdinalIgnoreCase))
+			{
+				key = key.Substring(3);
+			}
+			return key;
+		}
+
+		private static IOrderedEnumerable<PedInfo> PedInfosOfType(PedType type) =>
+			PedInfos.Where(info => info.Type == type)
+				.OrderBy(SpeciesSortKey, StringComparer.OrdinalIgnoreCase)
+				.ThenBy(info => info.HashKey, StringComparer.OrdinalIgnoreCase)
+				.ThenBy(info => info.OutfitPreset)
+				.ThenBy(info => info.Name, StringComparer.OrdinalIgnoreCase);
+
 		protected override void OnInit()
 		{
 			Log.Info("Player Init");
 			_controller.MainMenu.AddItem(new SubMenu("玩家系统", GetOrCreatePlayerMenu));
 			_controller.MainMenu.AddItem(new SubMenu("动物系统", GetOrCreateAnimalSpawnerMenu));
 			_controller.MainMenu.AddItem(new SubMenu("人物系统", GetOrCreateHumanSpawnerMenu));
+			// Eager-create so default-on UpdateableItems (e.g. TerritoryFreedom) tick immediately.
+			GetOrCreatePlayerMenu();
 			Log.Info("Player Init Finish");
 		}
 
@@ -26,6 +47,7 @@ namespace Player
 				menu.AddItem(new UnlimStamina("无限体力"));
 				menu.AddItem(new UnlimAbility("无限死亡之眼"));
 				menu.AddItem(new SuperJump("超级跳"));
+				menu.AddItem(new TerritoryFreedom("领地可快速跑"));
 				menu.AddItem(new ClearWanted("清除赏金", true, false));
 				menu.AddItem(new ClearWanted("清除赏金并取消通缉", true, true));
 				menu.AddItem(new NeverWanted("永远不会被通缉"));
@@ -85,12 +107,8 @@ namespace Player
 			if (!_controller.TryGetMenu(title, out Menu menu))
 			{
 				menu = new Menu(title);
-				foreach (var modelInfo in PedInfos)
+				foreach (var modelInfo in PedInfosOfType(type))
 				{
-					if (modelInfo.Type != type)
-					{
-						continue;
-					}
 					menu.AddItem(new ChangePlayerModel(modelInfo));
 				}
 				_controller.Register(menu);
@@ -107,6 +125,7 @@ namespace Player
 				menu.AddItem(new SubMenu("变成狗", () => GetOrCreatePlayerChangeModelMenu("变成狗", PedType.Dog)));
 				menu.AddItem(new SubMenu("变成鱼", () => GetOrCreatePlayerChangeModelMenu("变成鱼", PedType.Fish)));
 				menu.AddItem(new SubMenu("变成其他", () => GetOrCreatePlayerChangeModelMenu("变成其他", PedType.OtherAnimal)));
+				menu.AddItem(new SubMenu("变成传说动物", () => GetOrCreatePlayerChangeModelMenu("变成传说动物", PedType.LegendaryAnimal)));
 				_controller.Register(menu);
 			}
 			return menu;
@@ -151,12 +170,8 @@ namespace Player
 				{
 					menu.AddItem(new SpawnHorseRandom("随机产生马匹"));
 				}
-				foreach (var modelInfo in PedInfos)
+				foreach (var modelInfo in PedInfosOfType(type))
 				{
-					if (modelInfo.Type != type)
-					{
-						continue;
-					}
 					menu.AddItem(new SpawnPed(modelInfo));
 				}
 				_controller.Register(menu);
@@ -174,6 +189,7 @@ namespace Player
 				menu.AddItem(new SubMenu("生成狗", () => GetOrCreatePedSpawnerMenu("生成狗", PedType.Dog)));
 				menu.AddItem(new SubMenu("生成鱼", () => GetOrCreatePedSpawnerMenu("生成鱼", PedType.Fish)));
 				menu.AddItem(new SubMenu("生成其他动物", () => GetOrCreatePedSpawnerMenu("生成其他动物", PedType.OtherAnimal)));
+				menu.AddItem(new SubMenu("生成传说动物", () => GetOrCreatePedSpawnerMenu("生成传说动物", PedType.LegendaryAnimal)));
 				_controller.Register(menu);
 			}
 			return menu;

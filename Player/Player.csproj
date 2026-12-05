@@ -45,6 +45,7 @@
     <Compile Include="ShowMapMarkPointValue.cs" />
     <Compile Include="SpawnPed.cs" />
     <Compile Include="SuperJump.cs" />
+    <Compile Include="TerritoryFreedom.cs" />
     <Compile Include="Teleport.cs" />
     <Compile Include="TeleportToMarker.cs" />
     <Compile Include="UnlimAbility.cs" />
