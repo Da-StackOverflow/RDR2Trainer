@@ -4,9 +4,9 @@ namespace Bridge
 {
 	public abstract class AController : IDisposable
 	{
-		internal protected bool _isReload = false;
-		internal protected abstract void Update();
-		internal protected abstract void OnInput(uint key, bool isUpNow);
+		protected internal bool _isReload = false;
+		protected internal abstract void Update();
+		protected internal abstract void OnInput(uint key, bool isUpNow);
 
 		public abstract void Dispose();
 	}

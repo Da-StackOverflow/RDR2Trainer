@@ -24,7 +24,7 @@ using System.Runtime.CompilerServices;
 
 namespace ScriptUI
 {
-	public unsafe static class Functions
+	public static unsafe class Functions
 	{
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static void WAIT(int ms) { Invoke(0x4EDE34FBADD967A6, V(ms)); }

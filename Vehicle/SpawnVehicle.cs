@@ -3,14 +3,20 @@ using static ScriptUI.Functions;
 
 namespace Vehicle
 {
-	internal sealed partial class SpawnVehicle : TriggerItem
+	internal sealed class SpawnVehicle : TriggerItem
 	{
-		public SpawnVehicle(ItemInfo info) : base(info.Name)
+		private readonly ItemInfo _info;
+		private readonly Vector3 _offset;
+		private readonly float _headingOffset;
+		private readonly bool _resetHeading;
+
+		public SpawnVehicle(ItemInfo info, Vector3 offset, float headingOffset, bool resetHeading) : base(info.Name)
 		{
 			_info = info;
+			_offset = offset;
+			_headingOffset = headingOffset;
+			_resetHeading = resetHeading;
 		}
-
-		private readonly ItemInfo _info;
 
 		protected override unsafe void OnExecute()
 		{
@@ -23,10 +29,16 @@ namespace Vehicle
 					Wait(0);
 				}
 
-				float heading = GET_ENTITY_HEADING(PlayerPed) + 5.0f;
-				Vector3 coords = GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(PlayerPed, 0, 0, 0);
+				float heading = GET_ENTITY_HEADING(PlayerPed) + 5.0f + _headingOffset;
+				Vector3 coords = GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(PlayerPed, _offset.X, _offset.Y, _offset.Z);
 				var veh = CREATE_VEHICLE(model, coords.X, coords.Y, coords.Z, heading, false, false, false, false);
 				DECOR_SET_BOOL(veh, "wagon_block_honor", true);
+
+				if (_resetHeading)
+				{
+					SET_ENTITY_HEADING(veh, heading);
+				}
+
 				Wait(0);
 				SET_VEHICLE_AS_NO_LONGER_NEEDED(&veh);
 				SET_MODEL_AS_NO_LONGER_NEEDED(model);

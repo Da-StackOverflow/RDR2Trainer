@@ -11,14 +11,14 @@ namespace Player
 
 		protected override void OnInactive()
 		{
-			SET_PLAYER_NOISE_MULTIPLIER(PlayerID, 1.0f);
-			SET_PLAYER_SNEAKING_NOISE_MULTIPLIER(PlayerID, 1.0f);
+			SET_PLAYER_NOISE_MULTIPLIER(PlayerId, 1.0f);
+			SET_PLAYER_SNEAKING_NOISE_MULTIPLIER(PlayerId, 1.0f);
 		}
 
 		protected override void OnUpdate()
 		{
-			SET_PLAYER_NOISE_MULTIPLIER(PlayerID, 0.0f);
-			SET_PLAYER_SNEAKING_NOISE_MULTIPLIER(PlayerID, 0.0f);
+			SET_PLAYER_NOISE_MULTIPLIER(PlayerId, 0.0f);
+			SET_PLAYER_SNEAKING_NOISE_MULTIPLIER(PlayerId, 0.0f);
 		}
 	}
 }

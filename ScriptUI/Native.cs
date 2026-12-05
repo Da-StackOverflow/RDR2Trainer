@@ -2,90 +2,68 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System;
+using System.Runtime.CompilerServices;
 
 namespace ScriptUI
 {
-	public unsafe static class Native
+	public static unsafe class Native
 	{
 		#region DLLImport
 
-		private const string Libiary = "ScriptHookRDR2.dll";
+		private const string Library = "ScriptHookRDR2.dll";
 
-		[DllImport(Libiary, EntryPoint = "?scriptWait@@YAXK@Z")]
+		[DllImport(Library, EntryPoint = "?scriptWait@@YAXK@Z")]
 		private static extern void scriptWait(uint time);
 
-		[DllImport(Libiary, EntryPoint = "?nativeInit@@YAX_K@Z")]
+		[DllImport(Library, EntryPoint = "?nativeInit@@YAX_K@Z")]
 		private static extern void nativeInit(ulong hash);
-		[DllImport(Libiary, EntryPoint = "?nativePush64@@YAX_K@Z")]
+		[DllImport(Library, EntryPoint = "?nativePush64@@YAX_K@Z")]
 		private static extern void nativePush64(ulong val);
-		[DllImport(Libiary, EntryPoint = "?nativeCall@@YAPEA_KXZ")]
+		[DllImport(Library, EntryPoint = "?nativeCall@@YAPEA_KXZ")]
 		private static extern ulong* nativeCall();
 
 		// Returns pointer to global variable
 		// make sure that you check game version before accessing globals because
 		// ids may differ between patches
-		[DllImport(Libiary, EntryPoint = "getGlobalPtr@@YAPEA_KH@Z")]
+		[DllImport(Library, EntryPoint = "getGlobalPtr@@YAPEA_KH@Z")]
 		private static extern ulong* getGlobalPtr(int globalId);
 
 		// Get entities from internal pools
 		// return value represents filled array elements count
 		// can be called only in the same thread as natives
-		[DllImport(Libiary, EntryPoint = "?worldGetAllVehicles@@YAHPEAHH@Z")]
+		[DllImport(Library, EntryPoint = "?worldGetAllVehicles@@YAHPEAHH@Z")]
 		private static extern int worldGetAllVehicles(int* arr, int arrSize);
-		[DllImport(Libiary, EntryPoint = "?worldGetAllPeds@@YAHPEAHH@Z")]
+		[DllImport(Library, EntryPoint = "?worldGetAllPeds@@YAHPEAHH@Z")]
 		private static extern int worldGetAllPeds(int* arr, int arrSize);
-		[DllImport(Libiary, EntryPoint = "?worldGetAllObjects@@YAHPEAHH@Z")]
+		[DllImport(Library, EntryPoint = "?worldGetAllObjects@@YAHPEAHH@Z")]
 		private static extern int worldGetAllObjects(int* arr, int arrSize);
-		[DllImport(Libiary, EntryPoint = "?worldGetAllPickups@@YAHPEAHH@Z")]
+		[DllImport(Library, EntryPoint = "?worldGetAllPickups@@YAHPEAHH@Z")]
 		private static extern int worldGetAllPickups(int* arr, int arrSize);
 
 		#endregion
 
-		private delegate void DThreadSleep(uint time);
-		private delegate void DInitFunc(ulong hash);
-		private delegate void DPushArg(ulong val);
-		private delegate ulong* DInvoke();
-		private delegate ulong* DGetGamePtr(int globalId);
-		private delegate int DWorldGetAllVehicles(int* arr, int arrSize);
-		private delegate int DWorldGetAllPeds(int* arr, int arrSize);
-		private delegate int DWorldGetAllObjects(int* arr, int arrSize);
-		private delegate int DWorldGetAllPickups(int* arr, int arrSize);
-
-		private static Action<uint> _ThreadSleep;
-		private static Action<ulong> _InitFunc;
-		private static Action<ulong> _PushArg;
-		private static DInvoke _Invoke;
-		private static DGetGamePtr _GetGamePtr;
-		private static DWorldGetAllVehicles _WorldGetAllVehicles;
-		private static DWorldGetAllPeds _WorldGetAllPeds;
-		private static DWorldGetAllObjects _WorldGetAllObjects;
-		private static DWorldGetAllPickups _WorldGetAllPickups;
-
-		static Native()
-		{
-			_ThreadSleep += scriptWait;
-			_InitFunc += nativeInit;
-			_PushArg += nativePush64;
-			_Invoke += nativeCall;
-			_GetGamePtr += getGlobalPtr;
-			_WorldGetAllVehicles += worldGetAllVehicles;
-			_WorldGetAllPeds += worldGetAllPeds;
-			_WorldGetAllObjects += worldGetAllObjects;
-			_WorldGetAllPickups += worldGetAllPickups;
-		}
-
+		private static readonly delegate*<uint, void> _scriptWait = &scriptWait;
+		private static readonly delegate*<ulong, void> _initFunc = &nativeInit;
+		private static readonly delegate*<ulong, void> _pushArg = &nativePush64;
+		private static readonly delegate*<ulong*> _invoke = &nativeCall;
+		private static readonly delegate*<int, ulong*> _getGlobalPtr = &getGlobalPtr;
+		private static readonly delegate*<int*, int, int> _worldGetAllVehicles = &worldGetAllVehicles;
+		private static readonly delegate*<int*, int, int> _worldGetAllPeds = &worldGetAllPeds;
+		private static readonly delegate*<int*, int, int> _worldGetAllObjects = &worldGetAllObjects;
+		private static readonly delegate*<int*, int, int> _worldGetAllPickups = &worldGetAllPickups;
+		
 		internal static void Sleep(uint time)
 		{
-			_ThreadSleep(time);
+			_scriptWait(time);
 		}
 
 		internal static ulong VarString(byte* text)
 		{
-			nativeInit(0xFA925AC00EB830B9);
-			nativePush64(10);
-			nativePush64(V("LITERAL_STRING"));
-			nativePush64(V(text));
-			return *nativeCall();
+			_initFunc(0xFA925AC00EB830B9);
+			_pushArg(10);
+			_pushArg(V(GetBytePtr("LITERAL_STRING")));
+			_pushArg(V(text));
+			return *_invoke();
 		}
 
 		private static readonly Dictionary<string, int> _stringPool = [];
@@ -98,15 +76,6 @@ namespace ScriptUI
 		internal static void Release()
 		{
 			FreeBuffer();
-			_ThreadSleep -= scriptWait;
-			_InitFunc -= nativeInit;
-			_PushArg -= nativePush64;
-			_Invoke -= nativeCall;
-			_GetGamePtr -= getGlobalPtr;
-			_WorldGetAllVehicles -= worldGetAllVehicles;
-			_WorldGetAllPeds -= worldGetAllPeds;
-			_WorldGetAllObjects -= worldGetAllObjects;
-			_WorldGetAllPickups -= worldGetAllPickups;
 		}
 
 		private static byte* GetBytePtr(int position)
@@ -126,7 +95,7 @@ namespace ScriptUI
 				var newBuffer = Marshal.AllocHGlobal(_bufferSize);
 				var oldP = (byte*)_buffer.ToPointer();
 				var newP = (byte*)newBuffer.ToPointer();
-				for (int i = 0; i < _bufferPosition; i++)
+				for (var i = 0; i < _bufferPosition; i++)
 				{
 					*newP++ = *oldP++;
 				}
@@ -139,25 +108,20 @@ namespace ScriptUI
 				_bufferSize = 20480;
 				_buffer = Marshal.AllocHGlobal(_bufferSize);
 				_bufferPosition = 0;
-				var ptr = (byte*)_buffer.ToPointer();
-				var bytes = _encoding.GetBytes("LITERAL_STRING\0");
-				for (int i = 0; i < bytes.Length; i++)
-				{
-					*ptr++ = bytes[i];
-					++_bufferPosition;
-				}
+				_stringPool.Clear();
 			}
 		}
 
 		internal static void FreeBuffer()
 		{
-			if(_buffer != IntPtr.Zero)
+			if (_buffer == IntPtr.Zero)
 			{
-				Marshal.FreeHGlobal(_buffer);
-				_buffer = IntPtr.Zero;
-				_bufferSize = 0;
-				_bufferPosition = 0;
+				return;
 			}
+			Marshal.FreeHGlobal(_buffer);
+			_buffer = IntPtr.Zero;
+			_bufferSize = 0;
+			_bufferPosition = 0;
 		}
 
 		private static int StoreBytes(byte[] bytes)
@@ -171,7 +135,7 @@ namespace ScriptUI
 				CreateNewBuffer();
 			}
 			var p = (byte*)_buffer.ToPointer();
-			for (int i = 0; i < bytes.Length; i++)
+			for (var i = 0; i < bytes.Length; i++)
 			{
 				*(p + _bufferPosition + i) = bytes[i];
 			}
@@ -190,7 +154,7 @@ namespace ScriptUI
 			offset = StoreBytes(_encoding.GetBytes($"{s}\0"));
 			if (offset < 0)
 			{
-				return default;
+				return null;
 			}
 
 			_stringPool.Add(s, offset);
@@ -199,48 +163,75 @@ namespace ScriptUI
 
 		public static ulong* GetGlobalPtr(int globalId)
 		{
-			return _GetGamePtr(globalId);
+			return _getGlobalPtr(globalId);
+		}
+		
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static int WorldGetAllVehicles(int* arr, int arrSize)
+		{
+			return _worldGetAllVehicles(arr, arrSize);
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static int WorldGetAllPeds(int* arr, int arrSize)
+		{
+			return _worldGetAllPeds(arr, arrSize);
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static int WorldGetAllObjects(int* arr, int arrSize)
+		{
+			return _worldGetAllObjects(arr, arrSize);
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static int WorldGetAllPickups(int* arr, int arrSize)
+		{
+			return _worldGetAllPickups(arr, arrSize);
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal static ulong V(void* ptr)
 		{
 			return (ulong)ptr;
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal static ulong V<T>(T value) where T : unmanaged
 		{
 			return *(ulong*)&value;
 		}
 
-		internal static ulong V(string value, bool draw = false)
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		internal static ulong V(string value, bool showAtScreen = false)
 		{
-			if (draw)
-			{
-				return V(GetBytePtr(value));
-			}
-			return VarString(GetBytePtr(value));
+			// RDR2 on-screen text natives require MISC::VAR_STRING; other natives take raw C strings.
+			return showAtScreen ? VarString(GetBytePtr(value)) : V(GetBytePtr(value));
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal static void Invoke(ulong function, params ulong[] args)
 		{
-			_InitFunc(function);
-			for (int i = 0; i < args.Length; i++)
+			_initFunc(function);
+			foreach (var t in args)
 			{
-				_PushArg(args[i]);
+				_pushArg(t);
 			}
-			_Invoke();
+			_invoke();
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal static T* PInvoke<T>(ulong function, params ulong[] args) where T : unmanaged
 		{
-			_InitFunc(function);
-			for (int i = 0; i < args.Length; i++)
+			_initFunc(function);
+			foreach (var t in args)
 			{
-				_PushArg(args[i]);
+				_pushArg(t);
 			}
-			return (T*)_Invoke();
+			return (T*)_invoke();
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal static T Invoke<T>(ulong function, params ulong[] args) where T : unmanaged
 		{
 			return *PInvoke<T>(function, args);

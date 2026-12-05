@@ -4,7 +4,7 @@ using static Player.PlayerResources;
 
 namespace Player
 {
-	internal sealed partial class TeleportToMarker : TriggerItem
+	internal sealed class TeleportToMarker : TriggerItem
 	{
 		public TeleportToMarker(string title) : base(title)
 		{
@@ -30,22 +30,27 @@ namespace Player
 				e = GET_VEHICLE_PED_IS_USING(e);
 			}
 
-			if (!GET_GROUND_Z_FOR_3D_COORD(coords.X, coords.Y, 100.0f, &coords.Z, false))
+			bool groundFound = false;
+			foreach (float height in GroundCheckHeight)
 			{
-
-				foreach (float height in GroundCheckHeight)
+				SET_ENTITY_COORDS_NO_OFFSET(e, coords.X, coords.Y, height, false, false, true);
+				Wait(100);
+				if (GET_GROUND_Z_FOR_3D_COORD(coords.X, coords.Y, height, &coords.Z, false))
 				{
-					SET_ENTITY_COORDS_NO_OFFSET(e, coords.X, coords.Y, height, false, false, true);
-					Wait(100);
-					if (GET_GROUND_Z_FOR_3D_COORD(coords.X, coords.Y, height, &coords.Z, false))
-					{
-						SET_ENTITY_COORDS_NO_OFFSET(e, coords.X, coords.Y, coords.Z + 1.0f, false, false, true);
-						Wait(100);
-						SET_ENTITY_COORDS(e, coords.X, coords.Y, coords.Z + 0.5f, false, false, true, false);
-						return;
-					}
+					groundFound = true;
+					coords.Z += 1.0f;
+					break;
 				}
 			}
+
+			if (!groundFound)
+			{
+				coords.Z = 1000.0f;
+			}
+
+			SET_ENTITY_COORDS_NO_OFFSET(e, coords.X, coords.Y, coords.Z, false, false, true);
+			Wait(0);
+			SetTips("成功传送");
 		}
 	}
 }

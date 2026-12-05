@@ -52,22 +52,22 @@ namespace Bridge
 			_isDisposed = true;
 		}
 
-		public static void Unload(ProxyObject domain)
+		public static void Unload(ProxyObject proxy)
 		{
 			try
 			{
-				domain.Dispose();
-				Info($"domain {domain} Disposed");
-				AppDomain.Unload(domain._domain);
+				proxy.Dispose();
+				Info($"domain {proxy} Disposed");
+				AppDomain.Unload(proxy._domain);
 				Info($"domain Success Unloaded");
 			}
 			catch (System.Runtime.Remoting.RemotingException)
 			{
 				try
 				{
-					if (domain is not null)
+					if (proxy is not null)
 					{
-						AppDomain.Unload(domain._domain);
+						AppDomain.Unload(proxy._domain);
 					}
 				}
 				catch
@@ -79,9 +79,9 @@ namespace Bridge
 			{
 				try
 				{
-					if (domain is not null)
+					if (proxy is not null)
 					{
-						AppDomain.Unload(domain._domain);
+						AppDomain.Unload(proxy._domain);
 					}
 				}
 				catch

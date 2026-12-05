@@ -11,7 +11,7 @@ namespace Player
 
 		protected override void OnUpdate()
 		{
-			_SPECIAL_ABILITY_START_RESTORE(PlayerID, -1, false);
+			_SPECIAL_ABILITY_START_RESTORE(PlayerId, -1, false);
 		}
 	}
 }

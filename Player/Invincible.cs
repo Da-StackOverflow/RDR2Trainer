@@ -11,12 +11,12 @@ namespace Player
 
 		protected override void OnInactive()
 		{
-			SET_PLAYER_INVINCIBLE(PlayerID, false);
+			SET_PLAYER_INVINCIBLE(PlayerId, false);
 		}
 
 		protected override void OnUpdate()
 		{
-			SET_PLAYER_INVINCIBLE(PlayerID, true);
+			SET_PLAYER_INVINCIBLE(PlayerId, true);
 		}
 	}
 }

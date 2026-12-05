@@ -2,6 +2,6 @@
 {
 	public abstract class AEntry
 	{
-		internal protected abstract void OnInit(AController controller);
+		protected internal abstract void OnInit(AController controller);
 	}
 }

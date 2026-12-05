@@ -4,10 +4,11 @@ using static ScriptUI.Native;
 
 namespace Player
 {
-	internal sealed partial class ChangePlayerModel : TriggerItem
+	internal sealed class ChangePlayerModel : TriggerItem
 	{
-		private readonly ItemInfo _info;
-		public ChangePlayerModel(string title, ItemInfo info) : base(title)
+		private readonly PedInfo _info;
+
+		public ChangePlayerModel(PedInfo info) : base(info.Name)
 		{
 			_info = info;
 		}

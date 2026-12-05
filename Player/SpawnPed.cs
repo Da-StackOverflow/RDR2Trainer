@@ -1,20 +1,28 @@
 ﻿using ScriptUI;
 using static ScriptUI.Functions;
+using static Player.PlayerResources;
 
 namespace Player
 {
-	internal sealed partial class SpawnPed : TriggerItem
+	internal class SpawnPed : TriggerItem
 	{
-		public SpawnPed(ItemInfo info) : base(info.Name)
+		private readonly PedInfo _info;
+
+		public SpawnPed(string title) : base(title)
+		{
+		}
+
+		public SpawnPed(PedInfo info) : base(info.Name)
 		{
 			_info = info;
 		}
 
-		private readonly ItemInfo _info;
+		protected virtual PedInfo Info => _info;
 
 		protected override unsafe void OnExecute()
 		{
-			uint model = GET_HASH_KEY(_info.HashKey);
+			var pedInfo = Info;
+			uint model = GET_HASH_KEY(pedInfo.HashKey);
 			if (IS_MODEL_IN_CDIMAGE(model) && IS_MODEL_VALID(model))
 			{
 				REQUEST_MODEL(model, false);
@@ -27,6 +35,75 @@ namespace Player
 				_SET_RANDOM_OUTFIT_VARIATION(ped, true);
 				SET_PED_AS_NO_LONGER_NEEDED(&ped);
 				SET_MODEL_AS_NO_LONGER_NEEDED(model);
+			}
+		}
+	}
+
+	internal sealed class SpawnHorseRandom : SpawnPed
+	{
+		public SpawnHorseRandom(string title) : base(title)
+		{
+		}
+
+		protected override PedInfo Info
+		{
+			get
+			{
+				while (true)
+				{
+					var index = Random.Next(0, PedInfos.Length);
+					if (PedInfos[index].IsHorse)
+					{
+						SetTips(PedInfos[index].Name);
+						return PedInfos[index];
+					}
+				}
+			}
+		}
+	}
+
+	internal sealed class SpawnAnimalRandom : SpawnPed
+	{
+		public SpawnAnimalRandom(string title) : base(title)
+		{
+		}
+
+		protected override PedInfo Info
+		{
+			get
+			{
+				while (true)
+				{
+					var index = Random.Next(0, PedInfos.Length);
+					if (PedInfos[index].IsOtherAnimal)
+					{
+						SetTips(PedInfos[index].Name);
+						return PedInfos[index];
+					}
+				}
+			}
+		}
+	}
+
+	internal sealed class SpawnPedRandom : SpawnPed
+	{
+		public SpawnPedRandom(string title) : base(title)
+		{
+		}
+
+		protected override PedInfo Info
+		{
+			get
+			{
+				while (true)
+				{
+					var index = Random.Next(0, PedInfos.Length);
+					if (PedInfos[index].IsPerson)
+					{
+						SetTips(PedInfos[index].Name);
+						return PedInfos[index];
+					}
+				}
 			}
 		}
 	}

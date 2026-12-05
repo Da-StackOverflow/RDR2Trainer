@@ -26,7 +26,7 @@ namespace Weapon
 				return;
 			}
 
-			if (!IS_PLAYER_CONTROL_ON(PlayerID))
+			if (!IS_PLAYER_CONTROL_ON(PlayerId))
 			{
 				return;
 			}
@@ -76,7 +76,7 @@ namespace Weapon
 			Vector3 coords0to = GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(transport, -v1.X, v1.Y + 100.0f, 0.1f);
 			Vector3 coords1to = GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(transport, v1.X, v1.Y + 100.0f, 0.1f);
 
-			SHOOT_SINGLE_BULLET_BETWEEN_COORDS(coords0from.X, coords0from.Y, coords0from.X,
+			SHOOT_SINGLE_BULLET_BETWEEN_COORDS(coords0from.X, coords0from.Y, coords0from.Z,
 				coords0to.X, coords0to.Y, coords0to.Z, 250, true, weaponHash, PlayerPed, true, true, -1.0f, false);
 			SHOOT_SINGLE_BULLET_BETWEEN_COORDS(coords1from.X, coords1from.Y, coords1from.Z,
 				coords1to.X, coords1to.Y, coords1to.Z, 250, true, weaponHash, PlayerPed, true, true, -1.0f, false);

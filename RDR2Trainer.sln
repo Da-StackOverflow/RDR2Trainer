@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.11.35312.102
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12412.261 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CopyTool", "CopyTool\CopyTool.csproj", "{69A6A6D3-0594-48B1-9895-B7ED9AEA9274}"
 	ProjectSection(ProjectDependencies) = postProject
@@ -21,8 +21,6 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bridge", "Bridge\Bridge.csproj", "{6D15C230-6AE0-42BF-9DE0-054397F894A0}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScriptUI", "ScriptUI\ScriptUI.csproj", "{46796CE2-C8A2-494F-B065-0EEF371F5629}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Script", "Script\Script.csproj", "{56BC8677-DD00-4EEC-BA71-F977D433D7A8}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Player", "Player\Player.csproj", "{573CCC01-5F6D-4D59-B738-E97E698BC5D2}"
 EndProject
@@ -49,8 +47,6 @@ Global
 		{6D15C230-6AE0-42BF-9DE0-054397F894A0}.Release|x64.Build.0 = Release|x64
 		{46796CE2-C8A2-494F-B065-0EEF371F5629}.Release|x64.ActiveCfg = Release|x64
 		{46796CE2-C8A2-494F-B065-0EEF371F5629}.Release|x64.Build.0 = Release|x64
-		{56BC8677-DD00-4EEC-BA71-F977D433D7A8}.Release|x64.ActiveCfg = Release|x64
-		{56BC8677-DD00-4EEC-BA71-F977D433D7A8}.Release|x64.Build.0 = Release|x64
 		{573CCC01-5F6D-4D59-B738-E97E698BC5D2}.Release|x64.ActiveCfg = Release|x64
 		{573CCC01-5F6D-4D59-B738-E97E698BC5D2}.Release|x64.Build.0 = Release|x64
 		{B01044D1-CD6A-416F-A163-71BEA4F26AE9}.Release|x64.ActiveCfg = Release|x64

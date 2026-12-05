@@ -4,13 +4,13 @@ using static Player.PlayerResources;
 
 namespace Player
 {
-	internal sealed partial class ShowMapMarkPointValue : TriggerItem
+	internal sealed class ShowMapMarkPointValue : TriggerItem
 	{
 		public ShowMapMarkPointValue(string title) : base(title)
 		{
 		}
 
-		protected unsafe override void OnExecute()
+		protected override unsafe void OnExecute()
 		{
 			if (!IS_WAYPOINT_ACTIVE())
 			{
@@ -30,22 +30,27 @@ namespace Player
 				e = GET_VEHICLE_PED_IS_USING(e);
 			}
 
-			if (!GET_GROUND_Z_FOR_3D_COORD(coords.X, coords.Y, 100.0f, &coords.Z, false))
-			{
+			Vector3 preCoords = GET_ENTITY_COORDS(e, true, true);
+			bool groundFound = false;
 
-				foreach (float height in GroundCheckHeight)
+			foreach (float height in GroundCheckHeight)
+			{
+				SET_ENTITY_COORDS_NO_OFFSET(e, coords.X, coords.Y, height, false, false, true);
+				Wait(100);
+				if (GET_GROUND_Z_FOR_3D_COORD(coords.X, coords.Y, height, &coords.Z, false))
 				{
-					SET_ENTITY_COORDS_NO_OFFSET(e, coords.X, coords.Y, height, false, false, true);
-					Wait(100);
-					if (GET_GROUND_Z_FOR_3D_COORD(coords.X, coords.Y, height, &coords.Z, false))
-					{
-						SET_ENTITY_COORDS_NO_OFFSET(e, coords.X, coords.Y, coords.Z + 1.0f, false, false, true);
-						Wait(100);
-						SET_ENTITY_COORDS(e, coords.X, coords.Y, coords.Z + 0.5f, false, false, true, false);
-						return;
-					}
+					groundFound = true;
+					break;
 				}
 			}
+
+			if (!groundFound)
+			{
+				coords.Z = 1000.0f;
+			}
+
+			SetTips(coords.ToString(), 10000);
+			SET_ENTITY_COORDS_NO_OFFSET(e, preCoords.X, preCoords.Y, preCoords.Z, false, false, true);
 		}
 	}
 }

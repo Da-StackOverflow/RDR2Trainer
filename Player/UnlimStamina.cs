@@ -11,7 +11,7 @@ namespace Player
 
 		protected override void OnUpdate()
 		{
-			RESTORE_PLAYER_STAMINA(PlayerID, 100.0f);
+			RESTORE_PLAYER_STAMINA(PlayerId, 100.0f);
 		}
 	}
 }

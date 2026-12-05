@@ -17,13 +17,13 @@ namespace Player
 		{
 			if (_clearBounty)
 			{
-				CLEAR_BOUNTY(PlayerID);
+				CLEAR_BOUNTY(PlayerId);
 			}
 
 			if (_clearBountyHunterPursuit)
 			{
 				_SET_BOUNTY_HUNTER_PURSUIT_CLEARED();
-				CLEAR_WANTED_SCORE(PlayerID);
+				CLEAR_WANTED_SCORE(PlayerId);
 			}
 		}
 	}

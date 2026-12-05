@@ -11,7 +11,7 @@ namespace Player
 
 		protected override void OnUpdate()
 		{
-			SET_SUPER_JUMP_THIS_FRAME(PlayerID);
+			SET_SUPER_JUMP_THIS_FRAME(PlayerId);
 		}
 	}
 }

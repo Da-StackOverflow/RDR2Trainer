@@ -17,8 +17,8 @@ namespace Player
 		protected override void OnUpdate()
 		{
 			_SET_BOUNTY_HUNTER_PURSUIT_CLEARED();
-			SET_BOUNTY(PlayerID, 0);
-			SET_WANTED_SCORE(PlayerID, 0);
+			SET_BOUNTY(PlayerId, 0);
+			SET_WANTED_SCORE(PlayerId, 0);
 			SET_WANTED_LEVEL_MULTIPLIER(0.0f);
 		}
 	}

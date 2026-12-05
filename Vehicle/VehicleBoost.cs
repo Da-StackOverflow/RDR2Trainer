@@ -12,7 +12,7 @@ namespace Vehicle
 
 		protected override void OnActive()
 		{
-			SetTips("按住 UP / NUM9 加速 \n Down / NUM6 减速", 10000);
+			SetTips("按住上方向键或小键盘8加速，下方向键或小键盘2刹停", 10000);
 		}
 
 		protected override void OnUpdate()

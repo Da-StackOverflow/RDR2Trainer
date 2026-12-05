@@ -9,7 +9,7 @@ namespace ScriptUI
 		public string Text;
 		internal Vector2 Position;
 		internal readonly Vector2 Size;
-		internal readonly Color TextColor = Color.White;
+		internal readonly Color TextColor = Color.Black;
 		internal Color BGColor;
 		internal readonly float FontSize;
 		internal float TextY;
@@ -57,7 +57,7 @@ namespace ScriptUI
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal unsafe static void PaintText(byte* text, float x, float y, float fontSize, int r, int g, int b, int a)
+		internal static unsafe void PaintText(byte* text, float x, float y, float fontSize, int r, int g, int b, int a)
 		{
 			_BG_SET_TEXT_SCALE(0, fontSize);
 			_BG_SET_TEXT_COLOR(r, g, b, a);
@@ -70,9 +70,17 @@ namespace ScriptUI
 			Native.Sleep(ms);
 		}
 
-		protected static int PlayerID => Functions.PLAYER_ID();
+		protected static int PlayerId
+		{
+			[MethodImpl(MethodImplOptions.AggressiveInlining)]
+			get => PLAYER_ID();
+		}
 
-		protected static int PlayerPed => Functions.PLAYER_PED_ID();
+		protected static int PlayerPed
+		{
+			[MethodImpl(MethodImplOptions.AggressiveInlining)]
+			get => PLAYER_PED_ID();
+		}
 
 		public override string ToString()
 		{
@@ -82,7 +90,7 @@ namespace ScriptUI
 
 	public sealed class Caption : MenuItem
 	{
-		private readonly static byte[] _stringBytes = new byte[16];
+		private static readonly byte[] _stringBytes = new byte[16];
 
 		private bool _modified = true;
 
@@ -118,7 +126,7 @@ namespace ScriptUI
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal unsafe override void OnDraw(bool isSelected = false)
+		internal override unsafe void OnDraw(bool isSelected = false)
 		{
 			base.OnDraw(isSelected);
 			if (_maxPage > 1)
