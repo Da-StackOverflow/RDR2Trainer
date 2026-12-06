@@ -72,6 +72,7 @@ namespace Player
 				menu = new Menu("传送");
 				menu.AddItem(new ShowMapMarkPointValue("显示标记点值"));
 				menu.AddItem(new TeleportToMarker("标记点"));
+				menu.AddItem(new TeleportCheckpoint("传送到当前任务检查点"));
 				menu.AddItem(new Teleport("马掌望台", new Vector3(-90.81644f, -4.823212f, 95f)));
 				menu.AddItem(new Teleport("科尔特", new Vector3(-1371.6590f, 2388.5073f, 307.7218f)));
 				menu.AddItem(new Teleport("瓦伦丁", new Vector3(-213.152496f, 691.802979f, 112.37100f)));

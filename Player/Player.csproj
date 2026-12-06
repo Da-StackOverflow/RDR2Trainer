@@ -47,6 +47,7 @@
     <Compile Include="SuperJump.cs" />
     <Compile Include="TerritoryFreedom.cs" />
     <Compile Include="Teleport.cs" />
+    <Compile Include="TeleportCheckpoint.cs" />
     <Compile Include="TeleportToMarker.cs" />
     <Compile Include="UnlimAbility.cs" />
     <Compile Include="UnlimStamina.cs" />

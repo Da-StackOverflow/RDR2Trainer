@@ -175,9 +175,27 @@ namespace ScriptUI
 	{
 		internal readonly Color OnSelectTextColor = Color.Yellow;
 		internal readonly Color OnSelectBGColor = Color.Gold;
+		private string _menuCaption;
+		private string _hotkeyLabel;
+		internal KeyCode? Hotkey { get; private set; }
+		internal bool HasStorage => _menuCaption != null;
+		internal string StorageId => _menuCaption + "\t" + Text;
+
 		protected ExecuteItem(string title) : base(title, 40)
 		{
 
+		}
+
+		internal void Attach(string menuCaption)
+		{
+			_menuCaption = menuCaption;
+			HotkeyMap.Restore(this);
+		}
+
+		internal void AssignHotkey(KeyCode? key)
+		{
+			Hotkey = key;
+			_hotkeyLabel = key is KeyCode bound ? "[" + HotkeyMap.KeyName(bound) + "]" : null;
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -206,6 +224,11 @@ namespace ScriptUI
 			{
 				base.OnDraw(isSelected);
 			}
+			if (_hotkeyLabel != null)
+			{
+				Color color = isSelected ? OnSelectTextColor : TextColor;
+				PaintText(_hotkeyLabel, 0.128f, TextY, FontSize, color.R, color.G, color.B, color.A);
+			}
 		}
 	}
 
@@ -216,6 +239,8 @@ namespace ScriptUI
 		{
 			
 		}
+
+		internal abstract bool TryCreate(out AMenu menu);
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal sealed override void OnDraw(bool isSelected = false)
@@ -240,6 +265,12 @@ namespace ScriptUI
 			_menuGetter = menuGetter;
 		}
 
+		internal override bool TryCreate(out AMenu menu)
+		{
+			menu = _menuGetter?.Invoke();
+			return menu != null;
+		}
+
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		protected sealed override void OnExecute()
 		{
@@ -253,6 +284,12 @@ namespace ScriptUI
 		public SubMenu(string title, Func<T> menuGetter) : base(title)
 		{
 			_menuGetter = menuGetter;
+		}
+
+		internal override bool TryCreate(out AMenu menu)
+		{
+			menu = _menuGetter?.Invoke();
+			return menu != null;
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]

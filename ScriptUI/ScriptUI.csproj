@@ -35,6 +35,7 @@
     <Compile Include="CPPFuncDB.cs" />
     <Compile Include="Functions.cs" />
     <Compile Include="GlobalValue.cs" />
+    <Compile Include="HotkeyMap.cs" />
     <Compile Include="Input.cs" />
     <Compile Include="ItemInfo.cs" />
     <Compile Include="IUpdate.cs" />

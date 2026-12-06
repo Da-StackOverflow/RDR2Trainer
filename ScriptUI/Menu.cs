@@ -32,6 +32,11 @@ namespace ScriptUI
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public abstract void AddItem<T>(T item) where T : ExecuteItem;
 
+		internal virtual ExecuteItem GetSelectedItem()
+		{
+			return null;
+		}
+
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal void OnInput(KeyCode key)
 		{
@@ -120,12 +125,46 @@ namespace ScriptUI
 
 			_items.Add(item);
 			_itemCount++;
+			item.Attach(Caption.Text);
 			if (item is UpdateableItem u)
 			{
 				_updateableItems.Add(u);
 				_switchItemCount++;
 			}
 			Caption.MaxPage = _itemCount / ItemsMaxCountPerPage + (_itemCount % ItemsMaxCountPerPage != 0 ? 1 : 0);
+		}
+
+		internal override ExecuteItem GetSelectedItem()
+		{
+			int index = _activePage * ItemsMaxCountPerPage + _activeItemInActivePage;
+			if ((uint)index >= (uint)_items.Count)
+			{
+				return null;
+			}
+			return _items[index];
+		}
+
+		internal void CollectChildMenus(Queue<Menu> queue)
+		{
+			int count = _items.Count;
+			for (int i = 0; i < count; i++)
+			{
+				if (_items[i] is not ASubMenu sub)
+				{
+					continue;
+				}
+				try
+				{
+					if (sub.TryCreate(out AMenu child) && child is Menu childMenu)
+					{
+						queue.Enqueue(childMenu);
+					}
+				}
+				catch (Exception e)
+				{
+					Log.Error(e.ToString());
+				}
+			}
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -261,8 +300,19 @@ namespace ScriptUI
 
 				_items.Add(t);
 				_itemCount++;
+				item.Attach(Caption.Text);
 				Caption.MaxPage = _itemCount / ItemsMaxCountPerPage + (_itemCount % ItemsMaxCountPerPage != 0 ? 1 : 0);
 			}
+		}
+
+		internal sealed override ExecuteItem GetSelectedItem()
+		{
+			int index = _activePage * ItemsMaxCountPerPage + _activeItemInActivePage;
+			if ((uint)index >= (uint)_items.Count)
+			{
+				return null;
+			}
+			return _items[index];
 		}
 	}
 
