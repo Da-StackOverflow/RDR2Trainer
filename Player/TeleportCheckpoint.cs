@@ -1,7 +1,6 @@
 using System;
 using ScriptUI;
 using static ScriptUI.Functions;
-using static Player.PlayerResources;
 
 namespace Player
 {
@@ -40,30 +39,17 @@ namespace Player
 
 			if (Math.Abs(coords.Z) < 0.01f)
 			{
-				bool groundFound = false;
-				foreach (float height in GroundCheckHeight)
+				if (!TeleportGround.TryTeleport(e, coords.X, coords.Y))
 				{
-					SET_ENTITY_COORDS_NO_OFFSET(e, coords.X, coords.Y, height, false, false, true);
-					Wait(100);
-					if (GET_GROUND_Z_FOR_3D_COORD(coords.X, coords.Y, height, &coords.Z, false))
-					{
-						groundFound = true;
-						coords.Z += 1.0f;
-						break;
-					}
-				}
-
-				if (!groundFound)
-				{
-					coords.Z = 1000.0f;
+					SetTips("无法确定地面高度，已取消传送");
+					return;
 				}
 			}
 			else
 			{
-				coords.Z += 1.0f;
+				SET_ENTITY_COORDS_NO_OFFSET(e, coords.X, coords.Y, coords.Z + 1.0f, false, false, true);
 			}
 
-			SET_ENTITY_COORDS_NO_OFFSET(e, coords.X, coords.Y, coords.Z, false, false, true);
 			Wait(0);
 			SetTips("成功传送");
 		}

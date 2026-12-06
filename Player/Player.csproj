@@ -38,6 +38,8 @@
     <Compile Include="FastHeal.cs" />
     <Compile Include="FixPlayer.cs" />
     <Compile Include="Invincible.cs" />
+    <Compile Include="MaxHorseBonding.cs" />
+    <Compile Include="MaxPlayerStats.cs" />
     <Compile Include="NeverWanted.cs" />
     <Compile Include="Noiseless.cs" />
     <Compile Include="PlayerResources.cs" />

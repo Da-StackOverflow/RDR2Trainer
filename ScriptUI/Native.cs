@@ -25,7 +25,7 @@ namespace ScriptUI
 		// Returns pointer to global variable
 		// make sure that you check game version before accessing globals because
 		// ids may differ between patches
-		[DllImport(Library, EntryPoint = "getGlobalPtr@@YAPEA_KH@Z")]
+		[DllImport(Library, EntryPoint = "?getGlobalPtr@@YAPEA_KH@Z")]
 		private static extern ulong* getGlobalPtr(int globalId);
 
 		// Get entities from internal pools

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using ScriptUI;
 using static Player.PlayerResources;
@@ -51,6 +51,8 @@ namespace Player
 				menu.AddItem(new ClearWanted("清除赏金", true, false));
 				menu.AddItem(new ClearWanted("清除赏金并取消通缉", true, true));
 				menu.AddItem(new NeverWanted("永远不会被通缉"));
+				menu.AddItem(new MaxPlayerStats("增加大量属性经验"));
+				menu.AddItem(new MaxHorseBonding("马匹亲密度满级"));
 				menu.AddItem(new FixPlayer("恢复玩家和坐骑状态"));
 				menu.AddItem(new AddCash("增加金钱1块钱", 1 * 100));
 				menu.AddItem(new AddCash("增加金钱10块钱", 10 * 100));

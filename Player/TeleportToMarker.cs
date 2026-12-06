@@ -1,6 +1,5 @@
-﻿using ScriptUI;
+using ScriptUI;
 using static ScriptUI.Functions;
-using static Player.PlayerResources;
 
 namespace Player
 {
@@ -10,7 +9,7 @@ namespace Player
 		{
 		}
 
-		protected override unsafe void OnExecute()
+		protected override void OnExecute()
 		{
 			if (!IS_WAYPOINT_ACTIVE())
 			{
@@ -30,25 +29,12 @@ namespace Player
 				e = GET_VEHICLE_PED_IS_USING(e);
 			}
 
-			bool groundFound = false;
-			foreach (float height in GroundCheckHeight)
+			if (!TeleportGround.TryTeleport(e, coords.X, coords.Y))
 			{
-				SET_ENTITY_COORDS_NO_OFFSET(e, coords.X, coords.Y, height, false, false, true);
-				Wait(100);
-				if (GET_GROUND_Z_FOR_3D_COORD(coords.X, coords.Y, height, &coords.Z, false))
-				{
-					groundFound = true;
-					coords.Z += 1.0f;
-					break;
-				}
+				SetTips("无法确定地面高度，已取消传送");
+				return;
 			}
 
-			if (!groundFound)
-			{
-				coords.Z = 1000.0f;
-			}
-
-			SET_ENTITY_COORDS_NO_OFFSET(e, coords.X, coords.Y, coords.Z, false, false, true);
 			Wait(0);
 			SetTips("成功传送");
 		}
