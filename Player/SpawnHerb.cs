@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using ScriptUI;
 using static ScriptUI.Functions;
 
-namespace Other
+namespace Player
 {
 	internal sealed class SpawnHerb : TriggerItem
 	{

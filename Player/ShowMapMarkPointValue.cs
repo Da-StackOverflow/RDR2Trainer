@@ -25,6 +25,7 @@ namespace Player
 			}
 
 			SetTips(coords.ToString(), 10000);
+			Log.Info(coords.ToString());
 		}
 	}
 }

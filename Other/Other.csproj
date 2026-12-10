@@ -34,12 +34,10 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Entry.cs" />
-    <Compile Include="HerbResources.cs" />
     <Compile Include="HideHud.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RecipeUnlock.cs" />
     <Compile Include="RevealMap.cs" />
-    <Compile Include="SpawnHerb.cs" />
     <Compile Include="UnlockAllRecipes.cs" />
     <Compile Include="UnlockHerbMeatRecipes.cs" />
   </ItemGroup>

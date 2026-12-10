@@ -46,8 +46,6 @@ namespace Player
 			filled += MaxAttribute(ped, g40, PaSpecialAbility);
 			int after = GET_ATTRIBUTE_RANK(ped, PaHealth);
 			float saved = *(float*)&g40[AttrXp0];
-
-			SetTips($"属性×{filled} 生命等级 {before}→{after} 存档XP={saved:0}");
 		}
 
 		private static unsafe int MaxAttribute(int ped, ulong* g40, int attributeIndex)

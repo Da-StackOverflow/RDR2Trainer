@@ -29,6 +29,7 @@ namespace Player
 			Log.Info("Player Init");
 			_controller.MainMenu.AddItem(new SubMenu("玩家系统", GetOrCreatePlayerMenu));
 			_controller.MainMenu.AddItem(new SubMenu("动物系统", GetOrCreateAnimalSpawnerMenu));
+			_controller.MainMenu.AddItem(new SubMenu("草药系统", GetOrCreateHerbSpawnerMenu));
 			_controller.MainMenu.AddItem(new SubMenu("人物系统", GetOrCreateHumanSpawnerMenu));
 			// Eager-create so default-on UpdateableItems (e.g. TerritoryFreedom) tick immediately.
 			GetOrCreatePlayerMenu();
@@ -42,17 +43,19 @@ namespace Player
 				menu = new Menu("玩家系统");
 				menu.AddItem(new SubMenu("传送", GetOrCreatePlayerTeleportMenu));
 				menu.AddItem(new SubMenu("改变模型", GetOrCreatePlayerChangeModelMenu));
+				menu.AddItem(new KeepPlayerModel("锁定切换后的模型"));
 				menu.AddItem(new FastHeal("快速恢复生命值"));
 				menu.AddItem(new Invincible("无敌"));
 				menu.AddItem(new UnlimStamina("无限体力"));
 				menu.AddItem(new UnlimAbility("无限死亡之眼"));
 				menu.AddItem(new SuperJump("超级跳"));
+				menu.AddItem(new NoClip("穿墙"));
 				menu.AddItem(new TerritoryFreedom("领地可快速跑"));
-				menu.AddItem(new ClearWanted("清除赏金", true, false));
-				menu.AddItem(new ClearWanted("清除赏金并取消通缉", true, true));
+				menu.AddItem(new ClearWanted("清除赏金与通缉"));
 				menu.AddItem(new NeverWanted("永远不会被通缉"));
 				menu.AddItem(new MaxPlayerStats("增加大量属性经验"));
-				menu.AddItem(new MaxHorseBonding("马匹亲密度满级"));
+				menu.AddItem(new MaxHorseBonding("增加大量马匹默契经验"));
+				menu.AddItem(new ClearNegativeStatus("清除负面状态"));
 				menu.AddItem(new FixPlayer("恢复玩家和坐骑状态"));
 				menu.AddItem(new AddCash("增加金钱1块钱", 1 * 100));
 				menu.AddItem(new AddCash("增加金钱10块钱", 10 * 100));
@@ -193,6 +196,37 @@ namespace Player
 				menu.AddItem(new SubMenu("生成鱼", () => GetOrCreatePedSpawnerMenu("生成鱼", PedType.Fish)));
 				menu.AddItem(new SubMenu("生成其他动物", () => GetOrCreatePedSpawnerMenu("生成其他动物", PedType.OtherAnimal)));
 				menu.AddItem(new SubMenu("生成传说动物", () => GetOrCreatePedSpawnerMenu("生成传说动物", PedType.LegendaryAnimal)));
+				_controller.Register(menu);
+			}
+			return menu;
+		}
+
+		private Menu GetOrCreateHerbSpawnerMenu()
+		{
+			if (!_controller.TryGetMenu("草药系统", out Menu menu))
+			{
+				menu = new Menu("草药系统");
+				menu.AddItem(new SpawnHerbRandom("随机生成草药"));
+				menu.AddItem(new SubMenu("草药/花卉", () => GetOrCreateHerbCategoryMenu("草药/花卉", HerbCategory.Herb)));
+				menu.AddItem(new SubMenu("浆果", () => GetOrCreateHerbCategoryMenu("浆果", HerbCategory.Berry)));
+				menu.AddItem(new SubMenu("蘑菇", () => GetOrCreateHerbCategoryMenu("蘑菇", HerbCategory.Mushroom)));
+				menu.AddItem(new SubMenu("兰花", () => GetOrCreateHerbCategoryMenu("兰花", HerbCategory.Orchid)));
+				menu.AddItem(new SubMenu("蛋类", () => GetOrCreateHerbCategoryMenu("蛋类", HerbCategory.Egg)));
+				_controller.Register(menu);
+			}
+			return menu;
+		}
+
+		private Menu GetOrCreateHerbCategoryMenu(string title, HerbCategory category)
+		{
+			if (!_controller.TryGetMenu(title, out Menu menu))
+			{
+				menu = new Menu(title);
+				menu.AddItem(new SpawnHerbRandom($"随机生成{title}", category));
+				foreach (var herb in HerbResources.Herbs.Where(h => h.Category == category).OrderBy(h => h.Name))
+				{
+					menu.AddItem(new SpawnHerb(herb));
+				}
 				_controller.Register(menu);
 			}
 			return menu;

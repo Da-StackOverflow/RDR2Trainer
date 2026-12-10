@@ -33,6 +33,8 @@ namespace Weapon
 				menu = new Menu("武器系统");
 				menu.AddItem(new SubMenu("获得武器", GetOrCreateGetWeaponMenu));
 				menu.AddItem(new DropCurrentWeapon("丢弃当前武器"));
+				menu.AddItem(new FillAmmo("加满弹药"));
+				menu.AddItem(new CleanWeapons("擦拭武器耐久"));
 				menu.AddItem(new PowerfullGuns("武器伤害大幅提高"));
 				menu.AddItem(new PowerfullMelee("近战武器伤害增加"));
 				menu.AddItem(new NoReload("不用装子弹"));

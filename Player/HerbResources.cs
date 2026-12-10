@@ -1,4 +1,4 @@
-namespace Other
+namespace Player
 {
 	internal enum HerbCategory
 	{
