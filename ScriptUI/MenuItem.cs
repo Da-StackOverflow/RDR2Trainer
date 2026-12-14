@@ -1,408 +1,424 @@
-﻿using System;
+﻿using Bridge;
+using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using static ScriptUI.Functions;
 
-namespace ScriptUI
+namespace ScriptUI;
+
+public abstract class MenuItem
 {
-	public abstract class MenuItem
+	public string Text;
+	internal Vector2 Position;
+	internal readonly Vector2 Size;
+	internal readonly Color TextColor = Color.White;
+	internal Color BGColor;
+	internal readonly float FontSize;
+	internal float TextY;
+
+	protected MenuItem(string title, int height, Color bgColor)
 	{
-		public string Text;
-		internal Vector2 Position;
-		internal readonly Vector2 Size;
-		internal readonly Color TextColor = Color.White;
-		internal Color BGColor;
-		internal readonly float FontSize;
-		internal float TextY;
-
-		protected MenuItem(string title, int height, Color bgColor)
-		{
-			Text = title;
-			Size = new Vector2(400.0f / 1920.0f, height / 1080.0f);
-			BGColor = bgColor;
-			Position = new Vector2(Size.X / 2.0f, Size.Y / 2.0f);
-			FontSize = height / 150.0f;
-			TextY = Position.Y - Size.Y / 3.0f;
-		}
-
-		protected MenuItem(string title, int height)
-		{
-			Text = title;
-			Size = new Vector2(400.0f / 1920.0f, height / 1080.0f);
-			BGColor = Color.Green;
-			Position = new Vector2();
-			FontSize = height / 150.0f;
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal void SetPosition(float x, float y)
-		{
-			Position.X = x;
-			Position.Y = y;
-			TextY = Position.Y - Size.Y / 3.0f;
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal virtual void OnDraw(bool isSelected = false)
-		{
-			// RDR2 draws text immediately (unlike GTA5 deferred text), so rect must come first.
-			DRAW_RECT(Position.X, Position.Y, Size.X, Size.Y, BGColor.R, BGColor.G, BGColor.B, BGColor.A, false, false);
-			PaintText(Text, 0.01f, TextY, FontSize, TextColor.R, TextColor.G, TextColor.B, TextColor.A);
-		}
-
-		// RDR2 has no SET_TEXT_OUTLINE; a single soft drop shadow keeps Chinese glyphs readable.
-		private const float ShadowOffset = 0.0008f;
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		private static void DrawTextLayer(string text, float x, float y, float fontSize, int r, int g, int b, int a)
-		{
-			_BG_SET_TEXT_SCALE(0, fontSize);
-			_BG_SET_TEXT_COLOR(r, g, b, a);
-			_BG_DISPLAY_TEXT(text, x, y);
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		private static unsafe void DrawTextLayer(byte* text, float x, float y, float fontSize, int r, int g, int b, int a)
-		{
-			_BG_SET_TEXT_SCALE(0, fontSize);
-			_BG_SET_TEXT_COLOR(r, g, b, a);
-			_BG_DISPLAY_TEXT(text, x, y);
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal static void PaintText(string text, float x, float y, float fontSize, int r, int g, int b, int a)
-		{
-			DrawTextLayer(text, x + ShadowOffset, y + ShadowOffset, fontSize, 0, 0, 0, a);
-			DrawTextLayer(text, x, y, fontSize, r, g, b, a);
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal static unsafe void PaintText(byte* text, float x, float y, float fontSize, int r, int g, int b, int a)
-		{
-			DrawTextLayer(text, x + ShadowOffset, y + ShadowOffset, fontSize, 0, 0, 0, a);
-			DrawTextLayer(text, x, y, fontSize, r, g, b, a);
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		protected static void Wait(uint ms)
-		{
-			Native.Sleep(ms);
-		}
-
-		protected static int PlayerId
-		{
-			[MethodImpl(MethodImplOptions.AggressiveInlining)]
-			get => PLAYER_ID();
-		}
-
-		protected static int PlayerPed
-		{
-			[MethodImpl(MethodImplOptions.AggressiveInlining)]
-			get => PLAYER_PED_ID();
-		}
-
-		public override string ToString()
-		{
-			return Text;
-		}
+		Text = title;
+		Size = new Vector2(400.0f / 1920.0f, height / 1080.0f);
+		BGColor = bgColor;
+		Position = new Vector2(Size.X / 2.0f, Size.Y / 2.0f);
+		FontSize = height / 150.0f;
+		TextY = Position.Y - Size.Y / 3.0f;
 	}
 
-	public sealed class Caption : MenuItem
+	protected MenuItem(string title, int height)
 	{
-		private static readonly byte[] _stringBytes = new byte[16];
+		Text = title;
+		Size = new Vector2(400.0f / 1920.0f, height / 1080.0f);
+		BGColor = Color.Green;
+		Position = new Vector2();
+		FontSize = height / 150.0f;
+	}
 
-		private bool _modified = true;
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	internal void SetPosition(float x, float y)
+	{
+		Position.X = x;
+		Position.Y = y;
+		TextY = Position.Y - Size.Y / 3.0f;
+	}
 
-		private int _maxPage = 0;
-		internal int MaxPage
-		{
-			get => _maxPage;
-			set
-			{
-				_maxPage = value;
-				_modified = true;
-			}
-		}
-		private int _currentPage = 1;
-		internal int CurrentPage
-		{
-			get => _currentPage;
-			set
-			{
-				_currentPage = value;
-				_modified = true;
-			}
-		}
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	internal virtual void OnDraw(bool isSelected = false)
+	{
+		// RDR2 draws text immediately (unlike GTA5 deferred text), so rect must come first.
+		DRAW_RECT(Position.X, Position.Y, Size.X, Size.Y, BGColor.R, BGColor.G, BGColor.B, BGColor.A, false, false);
+		PaintText(Text, 0.01f, TextY, FontSize, TextColor.R, TextColor.G, TextColor.B, TextColor.A);
+	}
 
+	// RDR2 has no SET_TEXT_OUTLINE; a single soft drop shadow keeps Chinese glyphs readable.
+	private const float ShadowOffset = 0.0008f;
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	private static void DrawTextLayer(string text, float x, float y, float fontSize, int r, int g, int b, int a)
+	{
+		_BG_SET_TEXT_SCALE(0, fontSize);
+		_BG_SET_TEXT_COLOR(r, g, b, a);
+		_BG_DISPLAY_TEXT(text, x, y);
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	private static unsafe void DrawTextLayer(byte* text, float x, float y, float fontSize, int r, int g, int b, int a)
+	{
+		_BG_SET_TEXT_SCALE(0, fontSize);
+		_BG_SET_TEXT_COLOR(r, g, b, a);
+		_BG_DISPLAY_TEXT(text, x, y);
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	internal static void PaintText(string text, float x, float y, float fontSize, int r, int g, int b, int a)
+	{
+		DrawTextLayer(text, x + ShadowOffset, y + ShadowOffset, fontSize, 0, 0, 0, a);
+		DrawTextLayer(text, x, y, fontSize, r, g, b, a);
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	internal static unsafe void PaintText(byte* text, float x, float y, float fontSize, int r, int g, int b, int a)
+	{
+		DrawTextLayer(text, x + ShadowOffset, y + ShadowOffset, fontSize, 0, 0, 0, a);
+		DrawTextLayer(text, x, y, fontSize, r, g, b, a);
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	protected static void Wait(uint ms)
+	{
+		Native.Sleep(ms);
+	}
+
+	protected static int PlayerId
+	{
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal void SetModified()
+		get => PLAYER_ID();
+	}
+
+	protected static int PlayerPed
+	{
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		get => PLAYER_PED_ID();
+	}
+
+	public override string ToString()
+	{
+		return Text;
+	}
+}
+
+public sealed class Caption : MenuItem
+{
+	private static readonly byte[] _stringBytes = new byte[16];
+
+	private bool _modified = true;
+
+	private int _maxPage = 0;
+	internal int MaxPage
+	{
+		get => _maxPage;
+		set
 		{
+			_maxPage = value;
 			_modified = true;
 		}
+	}
+	private int _currentPage = 1;
+	internal int CurrentPage
+	{
+		get => _currentPage;
+		set
+		{
+			_currentPage = value;
+			_modified = true;
+		}
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	internal void SetModified()
+	{
+		_modified = true;
+	}
+	
+	public Caption(string title) : base(title, 60, Color.Cyan)
+	{
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	internal override unsafe void OnDraw(bool isSelected = false)
+	{
+		base.OnDraw(isSelected);
+		if (_maxPage > 1)
+		{
+			if (_modified)
+			{
+				var str = $"{_currentPage:D2}/{_maxPage:D2}\0";
+				var count = System.Text.Encoding.UTF8.GetBytes(str, 0, str.Length, _stringBytes, 0);
+				if(count >= 16)
+				{
+					_stringBytes[15] = 0;
+				}
+				else
+				{
+					_stringBytes[count] = 0;
+				}
+				_modified = false;
+			}
+			fixed (byte* ptr = _stringBytes)
+			{
+				PaintText(ptr, 0.17f, TextY, FontSize, TextColor.R, TextColor.G, TextColor.B, TextColor.A);
+			}
+		}
+	}
+}
+
+public abstract class ExecuteItem : MenuItem
+{
+	internal readonly Color OnSelectTextColor = Color.Yellow;
+	internal readonly Color OnSelectBGColor = Color.Gold;
+	private string _menuCaption;
+	private string _hotkeyLabel;
+	internal KeyCode? Hotkey { get; private set; }
+	internal bool HasStorage => _menuCaption != null;
+	internal string StorageId => _menuCaption + "\t" + Text;
+
+	protected ExecuteItem(string title) : base(title, 40)
+	{
+
+	}
+
+	internal void Attach(string menuCaption)
+	{
+		_menuCaption = menuCaption;
+		HotkeyMap.Restore(this);
+	}
+
+	internal void AssignHotkey(KeyCode? key)
+	{
+		Hotkey = key;
+		_hotkeyLabel = key is KeyCode bound ? "[" + HotkeyMap.KeyName(bound) + "]" : null;
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	internal void Execute()
+	{
+		OnExecute();
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	protected void SetTips(string tips, long ms = 3000)
+	{
+		MenuController.Instance.SetTips(tips, ms);
+	}
+
+	protected abstract void OnExecute();
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	internal override void OnDraw(bool isSelected = false)
+	{
+		if (isSelected)
+		{
+			DRAW_RECT(Position.X, Position.Y, Size.X, Size.Y, OnSelectBGColor.R, OnSelectBGColor.G, OnSelectBGColor.B, OnSelectBGColor.A, false, false);
+			PaintText(Text, 0.01f, TextY, FontSize, OnSelectTextColor.R, OnSelectTextColor.G, OnSelectTextColor.B, OnSelectTextColor.A);
+		}
+		else
+		{
+			base.OnDraw(isSelected);
+		}
+		if (_hotkeyLabel != null)
+		{
+			Color color = isSelected ? OnSelectTextColor : TextColor;
+			PaintText(_hotkeyLabel, 0.128f, TextY, FontSize, color.R, color.G, color.B, color.A);
+		}
+	}
+}
+
+public abstract class ASubMenu : ExecuteItem
+{
+	private const string AdditionText = ">>";
+	public ASubMenu(string title) : base(title)
+	{
 		
-		public Caption(string title) : base(title, 60, Color.Cyan)
-		{
-		}
+	}
 
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal override unsafe void OnDraw(bool isSelected = false)
+	internal abstract bool TryCreate(out AMenu menu);
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	internal sealed override void OnDraw(bool isSelected = false)
+	{
+		base.OnDraw(isSelected);
+		if (isSelected)
 		{
-			base.OnDraw(isSelected);
-			if (_maxPage > 1)
+			PaintText(AdditionText, 0.19f, TextY, FontSize, OnSelectTextColor.R, OnSelectTextColor.G, OnSelectTextColor.B, OnSelectTextColor.A);
+		}
+		else
+		{
+			PaintText(AdditionText, 0.19f, TextY, FontSize, TextColor.R, TextColor.G, TextColor.B, TextColor.A);
+		}
+	}
+}
+
+public sealed class SubMenu : ASubMenu
+{
+	private readonly Func<List<ExecuteItem>> _menuGetter;
+	public SubMenu(string title, Func<List<ExecuteItem>> menuGetter) : base(title)
+	{
+		_menuGetter = menuGetter;
+	}
+
+	internal override bool TryCreate(out AMenu menu)
+	{
+		if(!MenuController.Instance.TryGetMenu(Text, out menu))
+		{
+			menu = new Menu(Text);
+            var list = _menuGetter?.Invoke();
+			if(list is not null)
 			{
-				if (_modified)
+				foreach(var item in list)
 				{
-					var str = $"{_currentPage:D2}/{_maxPage:D2}\0";
-					var count = System.Text.Encoding.UTF8.GetBytes(str, 0, str.Length, _stringBytes, 0);
-					if(count >= 16)
-					{
-						_stringBytes[15] = 0;
-					}
-					else
-					{
-						_stringBytes[count] = 0;
-					}
-					_modified = false;
-				}
-				fixed (byte* ptr = _stringBytes)
-				{
-					PaintText(ptr, 0.17f, TextY, FontSize, TextColor.R, TextColor.G, TextColor.B, TextColor.A);
+					menu.AddItem(item);
 				}
 			}
+            MenuController.Instance.Register(menu);
+        }
+		return menu != null;
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	protected sealed override void OnExecute()
+	{
+		if(TryCreate(out AMenu menu))
+		{
+            MenuController.Instance.PushMenu(menu);
+        }
+	}
+}
+
+public sealed class SubMenu<T> : ASubMenu where T : AMenu
+{
+	private readonly Func<T> _menuGetter;
+	public SubMenu(string title, Func<T> menuGetter) : base(title)
+	{
+		_menuGetter = menuGetter;
+	}
+
+	internal override bool TryCreate(out AMenu menu)
+	{
+		menu = _menuGetter?.Invoke();
+		return menu != null;
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	protected sealed override void OnExecute()
+	{
+		MenuController.Instance.PushMenu(_menuGetter?.Invoke());
+	}
+}
+
+public abstract class TriggerItem : ExecuteItem
+{
+	protected TriggerItem(string title) : base(title)
+	{
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	internal sealed override void OnDraw(bool isSelected = false)
+	{
+		base.OnDraw(isSelected);
+	}
+}
+
+public abstract class SwitchItem : ExecuteItem
+{
+	protected bool IsActive = false;
+	private const string ActiveText = "[已激活]";
+	private const string InactiveText = "[未激活]";
+	// Lime on Lime/Green rows is unreadable; yellow matches selected accent and stays visible.
+	private readonly Color ActiveTextColor = Color.Yellow;
+
+	protected SwitchItem(string title) : base(title)
+	{
+		
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	protected sealed override void OnExecute()
+	{
+		IsActive = !IsActive;
+		if (IsActive)
+		{
+			OnActive();
+		}
+		else
+		{
+			OnInactive();
 		}
 	}
 
-	public abstract class ExecuteItem : MenuItem
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	protected abstract void OnActive();
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	protected abstract void OnInactive();
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	internal sealed override void OnDraw(bool isSelected = false)
 	{
-		internal readonly Color OnSelectTextColor = Color.Yellow;
-		internal readonly Color OnSelectBGColor = Color.Gold;
-		private string _menuCaption;
-		private string _hotkeyLabel;
-		internal KeyCode? Hotkey { get; private set; }
-		internal bool HasStorage => _menuCaption != null;
-		internal string StorageId => _menuCaption + "\t" + Text;
-
-		protected ExecuteItem(string title) : base(title, 40)
+		base.OnDraw(isSelected);
+		if (isSelected)
 		{
 
-		}
-
-		internal void Attach(string menuCaption)
-		{
-			_menuCaption = menuCaption;
-			HotkeyMap.Restore(this);
-		}
-
-		internal void AssignHotkey(KeyCode? key)
-		{
-			Hotkey = key;
-			_hotkeyLabel = key is KeyCode bound ? "[" + HotkeyMap.KeyName(bound) + "]" : null;
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal void Execute()
-		{
-			OnExecute();
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		protected void SetTips(string tips, long ms = 3000)
-		{
-			MenuController.Instance.SetTips(tips, ms);
-		}
-
-		protected abstract void OnExecute();
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal override void OnDraw(bool isSelected = false)
-		{
-			if (isSelected)
-			{
-				DRAW_RECT(Position.X, Position.Y, Size.X, Size.Y, OnSelectBGColor.R, OnSelectBGColor.G, OnSelectBGColor.B, OnSelectBGColor.A, false, false);
-				PaintText(Text, 0.01f, TextY, FontSize, OnSelectTextColor.R, OnSelectTextColor.G, OnSelectTextColor.B, OnSelectTextColor.A);
-			}
-			else
-			{
-				base.OnDraw(isSelected);
-			}
-			if (_hotkeyLabel != null)
-			{
-				Color color = isSelected ? OnSelectTextColor : TextColor;
-				PaintText(_hotkeyLabel, 0.128f, TextY, FontSize, color.R, color.G, color.B, color.A);
-			}
-		}
-	}
-
-	public abstract class ASubMenu : ExecuteItem
-	{
-		private const string AdditionText = ">>";
-		public ASubMenu(string title) : base(title)
-		{
-			
-		}
-
-		internal abstract bool TryCreate(out AMenu menu);
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal sealed override void OnDraw(bool isSelected = false)
-		{
-			base.OnDraw(isSelected);
-			if (isSelected)
-			{
-				PaintText(AdditionText, 0.19f, TextY, FontSize, OnSelectTextColor.R, OnSelectTextColor.G, OnSelectTextColor.B, OnSelectTextColor.A);
-			}
-			else
-			{
-				PaintText(AdditionText, 0.19f, TextY, FontSize, TextColor.R, TextColor.G, TextColor.B, TextColor.A);
-			}
-		}
-	}
-
-	public sealed class SubMenu : ASubMenu
-	{
-		private readonly Func<Menu> _menuGetter;
-		public SubMenu(string title, Func<Menu> menuGetter) : base(title)
-		{
-			_menuGetter = menuGetter;
-		}
-
-		internal override bool TryCreate(out AMenu menu)
-		{
-			menu = _menuGetter?.Invoke();
-			return menu != null;
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		protected sealed override void OnExecute()
-		{
-			MenuController.Instance.PushMenu(_menuGetter?.Invoke());
-		}
-	}
-
-	public sealed class SubMenu<T> : ASubMenu where T : AMenu
-	{
-		private readonly Func<T> _menuGetter;
-		public SubMenu(string title, Func<T> menuGetter) : base(title)
-		{
-			_menuGetter = menuGetter;
-		}
-
-		internal override bool TryCreate(out AMenu menu)
-		{
-			menu = _menuGetter?.Invoke();
-			return menu != null;
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		protected sealed override void OnExecute()
-		{
-			MenuController.Instance.PushMenu(_menuGetter?.Invoke());
-		}
-	}
-
-	public abstract class TriggerItem : ExecuteItem
-	{
-		protected TriggerItem(string title) : base(title)
-		{
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal sealed override void OnDraw(bool isSelected = false)
-		{
-			base.OnDraw(isSelected);
-		}
-	}
-
-	public abstract class SwitchItem : ExecuteItem
-	{
-		protected bool IsActive = false;
-		private const string ActiveText = "[已激活]";
-		private const string InactiveText = "[未激活]";
-		// Lime on Lime/Green rows is unreadable; yellow matches selected accent and stays visible.
-		private readonly Color ActiveTextColor = Color.Yellow;
-
-		protected SwitchItem(string title) : base(title)
-		{
-			
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		protected sealed override void OnExecute()
-		{
-			IsActive = !IsActive;
 			if (IsActive)
 			{
-				OnActive();
+				PaintText(ActiveText, 0.17f, TextY, FontSize, OnSelectTextColor.R, OnSelectTextColor.G, OnSelectTextColor.B, OnSelectTextColor.A);
 			}
 			else
 			{
-				OnInactive();
+				PaintText(InactiveText, 0.17f, TextY, FontSize, OnSelectTextColor.R, OnSelectTextColor.G, OnSelectTextColor.B, OnSelectTextColor.A);
 			}
 		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		protected abstract void OnActive();
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		protected abstract void OnInactive();
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal sealed override void OnDraw(bool isSelected = false)
-		{
-			base.OnDraw(isSelected);
-			if (isSelected)
-			{
-
-				if (IsActive)
-				{
-					PaintText(ActiveText, 0.17f, TextY, FontSize, OnSelectTextColor.R, OnSelectTextColor.G, OnSelectTextColor.B, OnSelectTextColor.A);
-				}
-				else
-				{
-					PaintText(InactiveText, 0.17f, TextY, FontSize, OnSelectTextColor.R, OnSelectTextColor.G, OnSelectTextColor.B, OnSelectTextColor.A);
-				}
-			}
-			else
-			{
-				if (IsActive)
-				{
-					PaintText(ActiveText, 0.17f, TextY, FontSize, ActiveTextColor.R, ActiveTextColor.G, ActiveTextColor.B, ActiveTextColor.A);
-				}
-				else
-				{
-					PaintText(InactiveText, 0.17f, TextY, FontSize, TextColor.R, TextColor.G, TextColor.B, TextColor.A);
-				}
-			}
-		}
-	}
-
-	public abstract class UpdateableItem : SwitchItem
-	{
-		protected UpdateableItem(string title) : base(title)
-		{
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal void Update()
+		else
 		{
 			if (IsActive)
 			{
-				OnUpdate();
+				PaintText(ActiveText, 0.17f, TextY, FontSize, ActiveTextColor.R, ActiveTextColor.G, ActiveTextColor.B, ActiveTextColor.A);
+			}
+			else
+			{
+				PaintText(InactiveText, 0.17f, TextY, FontSize, TextColor.R, TextColor.G, TextColor.B, TextColor.A);
 			}
 		}
+	}
+}
 
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		protected abstract void OnUpdate();
+public abstract class UpdateableItem : SwitchItem
+{
+	protected UpdateableItem(string title) : base(title)
+	{
+	}
 
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		protected override void OnActive()
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	internal void Update()
+	{
+		if (IsActive)
 		{
-
+			OnUpdate();
 		}
+	}
 
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		protected override void OnInactive()
-		{
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	protected abstract void OnUpdate();
 
-		}
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	protected override void OnActive()
+	{
+
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	protected override void OnInactive()
+	{
+
 	}
 }

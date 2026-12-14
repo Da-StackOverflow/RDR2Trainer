@@ -1,24 +1,22 @@
 ﻿using ScriptUI;
 using static ScriptUI.Functions;
 
-namespace Player
+namespace Player;
+
+[Update]
+internal sealed partial class Noiseless
 {
-	internal sealed partial class Noiseless : UpdateableItem
+	[Off]
+	private void Deactivate()
 	{
-		public Noiseless(string title) : base(title)
-		{
-		}
+		SET_PLAYER_NOISE_MULTIPLIER(PlayerId, 1.0f);
+		SET_PLAYER_SNEAKING_NOISE_MULTIPLIER(PlayerId, 1.0f);
+	}
 
-		protected override void OnInactive()
-		{
-			SET_PLAYER_NOISE_MULTIPLIER(PlayerId, 1.0f);
-			SET_PLAYER_SNEAKING_NOISE_MULTIPLIER(PlayerId, 1.0f);
-		}
-
-		protected override void OnUpdate()
-		{
-			SET_PLAYER_NOISE_MULTIPLIER(PlayerId, 0.0f);
-			SET_PLAYER_SNEAKING_NOISE_MULTIPLIER(PlayerId, 0.0f);
-		}
+	[Pending]
+	private void Tick()
+	{
+		SET_PLAYER_NOISE_MULTIPLIER(PlayerId, 0.0f);
+		SET_PLAYER_SNEAKING_NOISE_MULTIPLIER(PlayerId, 0.0f);
 	}
 }

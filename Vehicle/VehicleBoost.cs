@@ -2,60 +2,58 @@
 using static ScriptUI.Functions;
 
 
-namespace Vehicle
+namespace Vehicle;
+
+[Update]
+internal sealed partial class VehicleBoost
 {
-	internal sealed partial class VehicleBoost : UpdateableItem
+	[On]
+	private void Activate()
 	{
-		public VehicleBoost(string title) : base(title)
+		SetTips("按住上方向键或小键盘8加速，下方向键或小键盘2刹停", 10000);
+	}
+
+	[Pending]
+	private void Tick()
+	{
+		if (!IS_PED_IN_ANY_VEHICLE(PlayerPed, false))
 		{
+			return;
 		}
 
-		protected override void OnActive()
+		var veh = GET_VEHICLE_PED_IS_USING(PlayerPed);
+		var model = GET_ENTITY_MODEL(veh);
+		var bTrain = IS_THIS_MODEL_A_TRAIN(model);
+
+		bool bUp = Input.IsUp();
+		bool bDown = Input.IsDown();
+
+		if (!bUp && !bDown)
 		{
-			SetTips("按住上方向键或小键盘8加速，下方向键或小键盘2刹停", 10000);
+			return;
+		}
+		float speed;
+		if (bTrain)
+		{
+			speed = bUp ? 30.0f : 0.0f;
+			SET_TRAIN_SPEED(veh, speed);
+			SET_TRAIN_CRUISE_SPEED(veh, speed);
+			return;
 		}
 
-		protected override void OnUpdate()
+		speed = GET_ENTITY_SPEED(veh);
+		if (bUp)
 		{
-			if (!IS_PED_IN_ANY_VEHICLE(PlayerPed, false))
+			if (speed >= 4.0f)
 			{
-				return;
+				speed = 4.0f;
 			}
-
-			var veh = GET_VEHICLE_PED_IS_USING(PlayerPed);
-			var model = GET_ENTITY_MODEL(veh);
-			var bTrain = IS_THIS_MODEL_A_TRAIN(model);
-
-			bool bUp = Input.IsUp();
-			bool bDown = Input.IsDown();
-
-			if (!bUp && !bDown)
-			{
-				return;
-			}
-			float speed;
-			if (bTrain)
-			{
-				speed = bUp ? 30.0f : 0.0f;
-				SET_TRAIN_SPEED(veh, speed);
-				SET_TRAIN_CRUISE_SPEED(veh, speed);
-				return;
-			}
-
-			speed = GET_ENTITY_SPEED(veh);
-			if (bUp)
-			{
-				if (speed >= 4.0f)
-				{
-					speed = 4.0f;
-				}
-				speed += speed * 0.03f;
-				SET_VEHICLE_FORWARD_SPEED(veh, speed);
-			}
-			else if (IS_ENTITY_IN_AIR(veh, 0) || speed > 5.0)
-			{
-				SET_VEHICLE_FORWARD_SPEED(veh, 0.0f);
-			}
+			speed += speed * 0.03f;
+			SET_VEHICLE_FORWARD_SPEED(veh, speed);
+		}
+		else if (IS_ENTITY_IN_AIR(veh, 0) || speed > 5.0)
+		{
+			SET_VEHICLE_FORWARD_SPEED(veh, 0.0f);
 		}
 	}
 }

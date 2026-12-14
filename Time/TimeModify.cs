@@ -1,19 +1,17 @@
 ﻿using ScriptUI;
 using static ScriptUI.Functions;
 
-namespace Time
-{
-	internal sealed partial class TimeModify : TriggerItem
-	{
-		private readonly int _hour;
-		public TimeModify(string title, int hour) : base(title)
-		{
-			_hour = hour;
-		}
+namespace Time;
 
-		protected override void OnExecute()
-		{
-			ADD_TO_CLOCK_TIME(_hour, 0, 0);
-		}
+[Trigger]
+internal sealed partial class TimeModify
+{
+	[Arg]
+	private readonly int _hour;
+
+	[On]
+	private void Execute()
+	{
+		ADD_TO_CLOCK_TIME(_hour, 0, 0);
 	}
 }

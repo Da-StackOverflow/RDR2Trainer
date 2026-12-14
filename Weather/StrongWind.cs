@@ -1,23 +1,21 @@
 ﻿using ScriptUI;
 using static ScriptUI.Functions;
 
-namespace Weather
+namespace Weather;
+
+[Switch]
+internal sealed partial class StrongWind
 {
-	internal sealed partial class StrongWind : SwitchItem
+	[On]
+	private void Activate()
 	{
-		public StrongWind(string title) : base(title)
-		{
-		}
+		SET_WIND_SPEED(50.0f);
+		SET_WIND_DIRECTION(GET_ENTITY_HEADING(PlayerPed));
+	}
 
-		protected override void OnActive()
-		{
-			SET_WIND_SPEED(50.0f);
-			SET_WIND_DIRECTION(GET_ENTITY_HEADING(PlayerPed));
-		}
-
-		protected override void OnInactive()
-		{
-			SET_WIND_SPEED(0.0f);
-		}
+	[Off]
+	private void Deactivate()
+	{
+		SET_WIND_SPEED(0.0f);
 	}
 }

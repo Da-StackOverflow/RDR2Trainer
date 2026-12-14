@@ -2,18 +2,15 @@
 using System;
 using static ScriptUI.Functions;
 
-namespace Time
-{
-	internal sealed partial class TimeSystemSynced : UpdateableItem
-	{
-		public TimeSystemSynced(string title) : base(title)
-		{
-		}
+namespace Time;
 
-		protected override void OnUpdate()
-		{
-			var now = DateTime.Now;
-			SET_CLOCK_TIME(now.Hour, now.Minute, now.Second);
-		}
+[Update]
+internal sealed partial class TimeSystemSynced
+{
+	[Pending]
+	private void Tick()
+	{
+		var now = DateTime.Now;
+		SET_CLOCK_TIME(now.Hour, now.Minute, now.Second);
 	}
 }

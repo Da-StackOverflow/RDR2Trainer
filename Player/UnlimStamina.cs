@@ -1,17 +1,14 @@
 ﻿using ScriptUI;
 using static ScriptUI.Functions;
 
-namespace Player
-{
-	internal sealed partial class UnlimStamina : UpdateableItem
-	{
-		public UnlimStamina(string title) : base(title)
-		{
-		}
+namespace Player;
 
-		protected override void OnUpdate()
-		{
-			RESTORE_PLAYER_STAMINA(PlayerId, 100.0f);
-		}
+[Update]
+internal sealed partial class UnlimStamina
+{
+	[Pending]
+	private void Tick()
+	{
+		RESTORE_PLAYER_STAMINA(PlayerId, 100.0f);
 	}
 }

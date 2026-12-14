@@ -1,17 +1,14 @@
 ﻿using ScriptUI;
 using static ScriptUI.Functions;
 
-namespace Player
-{
-	internal sealed partial class SuperJump : UpdateableItem
-	{
-		public SuperJump(string title) : base(title)
-		{
-		}
+namespace Player;
 
-		protected override void OnUpdate()
-		{
-			SET_SUPER_JUMP_THIS_FRAME(PlayerId);
-		}
+[Update]
+internal sealed partial class SuperJump
+{
+	[Pending]
+	private void Tick()
+	{
+		SET_SUPER_JUMP_THIS_FRAME(PlayerId);
 	}
 }

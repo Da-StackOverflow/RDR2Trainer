@@ -1,30 +1,28 @@
 ﻿using ScriptUI;
 using static ScriptUI.Functions;
 
-namespace Vehicle
+namespace Vehicle;
+
+[Update]
+internal sealed partial class HorseInvincible
 {
-	internal sealed partial class HorseInvincible : UpdateableItem
+	[Pending]
+	private void Tick()
 	{
-		public HorseInvincible(string title) : base(title)
+		if (IS_PED_ON_MOUNT(PlayerPed))
 		{
+			var horse = GET_MOUNT(PlayerPed);
+			SET_ENTITY_INVINCIBLE(horse, true);
 		}
+	}
 
-		protected override void OnUpdate()
+	[Off]
+	private void Deactivate()
+	{
+		if (IS_PED_ON_MOUNT(PlayerPed))
 		{
-			if (IS_PED_ON_MOUNT(PlayerPed))
-			{
-				var horse = GET_MOUNT(PlayerPed);
-				SET_ENTITY_INVINCIBLE(horse, true);
-			}
-		}
-
-		protected override void OnInactive()
-		{
-			if (IS_PED_ON_MOUNT(PlayerPed))
-			{
-				var horse = GET_MOUNT(PlayerPed);
-				SET_ENTITY_INVINCIBLE(horse, false);
-			}
+			var horse = GET_MOUNT(PlayerPed);
+			SET_ENTITY_INVINCIBLE(horse, false);
 		}
 	}
 }

@@ -37,7 +37,9 @@
     <Compile Include="ClearWanted.cs" />
     <Compile Include="EveryoneIgnored.cs" />
     <Compile Include="FastHeal.cs" />
+    <Compile Include="FastRun.cs" />
     <Compile Include="FixPlayer.cs" />
+    <Compile Include="GetPlayerCoordinate.cs" />
     <Compile Include="HerbResources.cs" />
     <Compile Include="Invincible.cs" />
     <Compile Include="MaxHorseBonding.cs" />
@@ -66,6 +68,12 @@
     <ProjectReference Include="..\ScriptUI\ScriptUI.csproj">
       <Project>{46796ce2-c8a2-494f-b065-0eef371f5629}</Project>
       <Name>ScriptUI</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\CodeGenerator\CodeGenerator.csproj">
+      <Project>{BEF65607-A7CC-42BE-84B7-0176121419DE}</Project>
+      <Name>CodeGenerator</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <OutputItemType>Analyzer</OutputItemType>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

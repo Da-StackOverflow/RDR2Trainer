@@ -1,24 +1,22 @@
 ﻿using ScriptUI;
 using static ScriptUI.Functions;
 
-namespace Time
+namespace Time;
+
+[Update]
+internal sealed partial class BulletTime
 {
-	internal sealed class BulletTime : UpdateableItem
+	[Off]
+	private void Deactivate()
 	{
-		public BulletTime(string title) : base(title)
-		{
-		}
+		_SET_SPECIAL_ABILITY_TYPE(PlayerId, SPECIAL_ABILITY.NONE);
+		_SET_SPECIAL_ABILITY_DISABLE_TIMER(PlayerId, 0);
+	}
 
-		protected override void OnInactive()
-		{
-			_SET_SPECIAL_ABILITY_TYPE(PlayerId, SPECIAL_ABILITY.NONE);
-			_SET_SPECIAL_ABILITY_DISABLE_TIMER(PlayerId, 0);
-		}
-
-		protected override void OnUpdate()
-		{
-			_SET_SPECIAL_ABILITY_TYPE(PlayerId, SPECIAL_ABILITY.BULLET_TIME);
-			_SET_SPECIAL_ABILITY_DISABLE_TIMER(PlayerId, 100);
-		}
+	[Pending]
+	private void Tick()
+	{
+		_SET_SPECIAL_ABILITY_TYPE(PlayerId, SPECIAL_ABILITY.BULLET_TIME);
+		_SET_SPECIAL_ABILITY_DISABLE_TIMER(PlayerId, 100);
 	}
 }

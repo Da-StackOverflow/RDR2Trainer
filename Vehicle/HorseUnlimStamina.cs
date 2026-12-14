@@ -1,21 +1,18 @@
 ﻿using ScriptUI;
 using static ScriptUI.Functions;
 
-namespace Vehicle
-{
-	internal sealed partial class HorseUnlimStamina : UpdateableItem
-	{
-		public HorseUnlimStamina(string title) : base(title)
-		{
-		}
+namespace Vehicle;
 
-		protected override void OnUpdate()
+[Update]
+internal sealed partial class HorseUnlimStamina
+{
+	[Pending]
+	private void Tick()
+	{
+		if (IS_PED_ON_MOUNT(PlayerPed))
 		{
-			if (IS_PED_ON_MOUNT(PlayerPed))
-			{
-				var horse = GET_MOUNT(PlayerPed);
-				_RESTORE_PED_STAMINA(horse, 100.0f);
-			}
+			var horse = GET_MOUNT(PlayerPed);
+			_RESTORE_PED_STAMINA(horse, 100.0f);
 		}
 	}
 }

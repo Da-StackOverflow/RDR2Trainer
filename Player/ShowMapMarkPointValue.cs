@@ -1,31 +1,28 @@
 using ScriptUI;
 using static ScriptUI.Functions;
 
-namespace Player
+namespace Player;
+
+[Trigger]
+internal sealed partial class ShowMapMarkPointValue
 {
-	internal sealed class ShowMapMarkPointValue : TriggerItem
+	[On]
+	private void Execute()
 	{
-		public ShowMapMarkPointValue(string title) : base(title)
+		if (!IS_WAYPOINT_ACTIVE())
 		{
+			SetTips("地图没有标记点!");
+			return;
 		}
 
-		protected override void OnExecute()
+		Vector3 coords = _GET_WAYPOINT_COORDS();
+		if (!TeleportGround.TryResolve(coords.X, coords.Y, out coords.Z))
 		{
-			if (!IS_WAYPOINT_ACTIVE())
-			{
-				SetTips("地图没有标记点!");
-				return;
-			}
-
-			Vector3 coords = _GET_WAYPOINT_COORDS();
-			if (!TeleportGround.TryResolve(coords.X, coords.Y, out coords.Z))
-			{
-				SetTips("无法确定标记点地面高度");
-				return;
-			}
-
-			SetTips(coords.ToString(), 10000);
-			Log.Info(coords.ToString());
+			SetTips("无法确定标记点地面高度");
+			return;
 		}
+
+		SetTips(coords.ToString(), 10000);
+		Log.Info(coords.ToTeleportString());
 	}
 }

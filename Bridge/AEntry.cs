@@ -1,7 +1,6 @@
-﻿namespace Bridge
+namespace Bridge;
+
+public abstract class AEntry
 {
-	public abstract class AEntry
-	{
-		protected internal abstract void OnInit(AController controller);
-	}
+	protected internal abstract void OnInit(AController controller);
 }

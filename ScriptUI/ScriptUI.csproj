@@ -31,6 +31,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AScriptEntry.cs" />
+    <Compile Include="Attributes.cs" />
     <Compile Include="Color.cs" />
     <Compile Include="CPPFuncDB.cs" />
     <Compile Include="Functions.cs" />
@@ -55,6 +56,12 @@
     <ProjectReference Include="..\Bridge\Bridge.csproj">
       <Project>{6d15c230-6ae0-42bf-9de0-054397f894a0}</Project>
       <Name>Bridge</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\CodeGenerator\CodeGenerator.csproj">
+      <Project>{BEF65607-A7CC-42BE-84B7-0176121419DE}</Project>
+      <Name>CodeGenerator</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <OutputItemType>Analyzer</OutputItemType>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

@@ -1,22 +1,20 @@
 ﻿using ScriptUI;
 using static ScriptUI.Functions;
 
-namespace Weapon
+namespace Weapon;
+
+[Update]
+internal sealed partial class PowerfullMelee
 {
-	internal sealed partial class PowerfullMelee : UpdateableItem
+	[Off]
+	private void Deactivate()
 	{
-		public PowerfullMelee(string title) : base(title)
-		{
-		}
+		SET_PLAYER_MELEE_WEAPON_DAMAGE_MODIFIER(PlayerId, 1.0f);
+	}
 
-		protected override void OnInactive()
-		{
-			SET_PLAYER_MELEE_WEAPON_DAMAGE_MODIFIER(PlayerId, 1.0f);
-		}
-
-		protected override void OnUpdate()
-		{
-			SET_PLAYER_MELEE_WEAPON_DAMAGE_MODIFIER(PlayerId, 100.0f);
-		}
+	[Pending]
+	private void Tick()
+	{
+		SET_PLAYER_MELEE_WEAPON_DAMAGE_MODIFIER(PlayerId, 100.0f);
 	}
 }

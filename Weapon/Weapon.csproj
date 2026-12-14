@@ -51,6 +51,12 @@
       <Project>{46796ce2-c8a2-494f-b065-0eef371f5629}</Project>
       <Name>ScriptUI</Name>
     </ProjectReference>
+    <ProjectReference Include="..\CodeGenerator\CodeGenerator.csproj">
+      <Project>{BEF65607-A7CC-42BE-84B7-0176121419DE}</Project>
+      <Name>CodeGenerator</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <OutputItemType>Analyzer</OutputItemType>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
