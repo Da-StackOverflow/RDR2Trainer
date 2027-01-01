@@ -48,6 +48,7 @@
     <Compile Include="NoClip.cs" />
     <Compile Include="Noiseless.cs" />
     <Compile Include="PlayerResources.cs" />
+    <Compile Include="ReviveTarget.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ShowMapMarkPointValue.cs" />
     <Compile Include="SpawnHerb.cs" />

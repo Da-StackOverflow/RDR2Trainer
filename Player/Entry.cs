@@ -51,6 +51,7 @@ public sealed class Entry : AScriptEntry
             new NeverWanted("永远不会被通缉"),
             new ClearNegativeStatus("清除负面状态"),
             new FixPlayer("恢复玩家和坐骑状态"),
+            new ReviveTarget("复活对象"),
             new Noiseless("行动无声"),
             new NoClip("穿墙"),
             new AddHonor("增加荣誉"),

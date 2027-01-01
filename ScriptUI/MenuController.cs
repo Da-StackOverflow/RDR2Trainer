@@ -356,6 +356,7 @@ public sealed class MenuController : AController
 			_isReload = false;
 		}
 		EnsureAllMenus();
+		Input.Sync();
 		RunHotkeys();
 		ProcessUI();
 		ProcessInput();
@@ -403,7 +404,7 @@ public sealed class MenuController : AController
 			return;
 		}
 
-		bool wasDown = key < 255 && Input.IsKeyDown((KeyCode)key);
+		bool wasDown = key < 256 && Input.IsKeyDown((KeyCode)key);
 		Input.OnKeyDown(key);
 		if (wasDown)
 		{

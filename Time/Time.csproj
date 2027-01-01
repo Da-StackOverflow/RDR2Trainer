@@ -35,6 +35,7 @@
   <ItemGroup>
     <Compile Include="BulletTime.cs" />
     <Compile Include="Entry.cs" />
+    <Compile Include="SlowGame.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="TimeModify.cs" />
     <Compile Include="TimePause.cs" />

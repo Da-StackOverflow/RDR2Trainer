@@ -195,9 +195,47 @@ static void Run()
 	}
 }
 
+// Numpad scan codes stay the same when NumLock/Shift change the virtual key.
+// Remap them so key-down and key-up always land on VK_NUMPAD*, otherwise a
+// mismatched key-up (common with Shift + numpad, and during prologue tutorials)
+// leaves arrows stuck down until the game is restarted.
+static uint NormalizeKeyboardKey(uint key, byte scanCode, int isExtended)
+{
+	if (scanCode == 0)
+	{
+		return key;
+	}
+	if (isExtended)
+	{
+		if (scanCode == 0x35)
+		{
+			return VK_DIVIDE;
+		}
+		return key;
+	}
+	switch (scanCode)
+	{
+		case 0x52: return VK_NUMPAD0;
+		case 0x4F: return VK_NUMPAD1;
+		case 0x50: return VK_NUMPAD2;
+		case 0x51: return VK_NUMPAD3;
+		case 0x4B: return VK_NUMPAD4;
+		case 0x4C: return VK_NUMPAD5;
+		case 0x4D: return VK_NUMPAD6;
+		case 0x47: return VK_NUMPAD7;
+		case 0x48: return VK_NUMPAD8;
+		case 0x49: return VK_NUMPAD9;
+		case 0x37: return VK_MULTIPLY;
+		case 0x4E: return VK_ADD;
+		case 0x53: return VK_DECIMAL;
+		case 0x4A: return VK_SUBTRACT;
+		default: return key;
+	}
+}
+
 static void OnInput(uint key, ushort repeats, byte scanCode, int isExtended, int isWithAlt, int wasDownBefore, int isUpNow)
 {
-	ScriptOnInput(key, isUpNow);
+	ScriptOnInput(NormalizeKeyboardKey(key, scanCode, isExtended), isUpNow);
 }
 
 static const uint Dll_INIT = 1;
